@@ -16280,6 +16280,25 @@ function initBlurCarousel(scroller){ return initStepFlow(scroller); }
         return r;
       };
       window.capMarkRead.__synced = true;
+      // Hasta dónde va en cada cápsula, para el coach: «la abrió» (0) y luego
+      // 25, 50 y 75 %. «Leída completa» sigue siendo la de siempre (capsula).
+      // Cada hito viaja una sola vez (source 'avance', llave 'cap:<id>#<hito>').
+      window.emAvance = function(id, pct){
+        if (!id) return;
+        var hitos = [0, 25, 50, 75], h = -1;
+        hitos.forEach(function(x){ if (pct >= x) h = x; });
+        if (h < 0) return;
+        var est = {};
+        try { est = JSON.parse(localStorage.getItem('em_cap_avance') || '{}') || {}; } catch(e){ est = {}; }
+        var ya = typeof est[id] === 'number' ? est[id] : -1;
+        if (h <= ya) return;
+        var label = null;
+        try { var c = (window.CAPSULAS || []).find(function(x){ return x.id === id; }); if (c) label = c.title; } catch(e){}
+        var pend = hitos.filter(function(x){ return x > ya && x <= h; });
+        est[id] = h;
+        try { localStorage.setItem('em_cap_avance', JSON.stringify(est)); } catch(e){}
+        pend.forEach(function(x){ postEvent('avance', 'cap:' + id + '#' + x, (label || id) + ' · ' + (x === 0 ? 'abrió' : x + ' %')); });
+      };
       log('Wrap capMarkRead OK');
     }
     if (typeof window.podMarkSeen === 'function' && !window.podMarkSeen.__synced){
@@ -17981,7 +18000,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (caja._capitulos) caja._capitulos();
       var pb = caja.querySelector('.prog i'); if (pb) { var mx = caja.scrollHeight - caja.clientHeight; pb.style.width = (mx > 0 ? Math.min(100, Math.round(caja.scrollTop / mx * 100)) : 0) + '%'; }
       if (!actual) return; clearTimeout(t0);
-      t0 = setTimeout(function(){ if (!actual) return; var max = caja.scrollHeight - caja.clientHeight; var pc = max > 0 ? Math.round(caja.scrollTop / max * 100) : 0; guardarPos(actual.id, pc >= 98 ? 0 : pc); }, 250);
+      t0 = setTimeout(function(){ if (!actual) return; var max = caja.scrollHeight - caja.clientHeight; var pc = max > 0 ? Math.round(caja.scrollTop / max * 100) : 0; guardarPos(actual.id, pc >= 98 ? 0 : pc); try { if (window.emAvance) window.emAvance(actual.id, pc); } catch (e) {} }, 250);
     }, { passive: true });
     return caja;
   }
@@ -18016,6 +18035,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       mirador.observe(fin);
     }
     // Retoma donde quedó (si no la terminó).
+    try { if (window.emAvance) window.emAvance(c.id, 0); } catch (e) {}
     var p0 = leerPos()[c.id] || 0;
     caja.scrollTop = 0;
     if (p0 > 0 && p0 < 98) requestAnimationFrame(function(){ caja.scrollTop = Math.round((caja.scrollHeight - caja.clientHeight) * p0 / 100); if (caja._capitulos) caja._capitulos(); });
