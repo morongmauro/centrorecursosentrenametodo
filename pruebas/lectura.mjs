@@ -12,7 +12,7 @@ await new Promise(x => srv.listen(0, x)); const BASE = `http://127.0.0.1:${srv.a
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
 const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
 await p.route('**/*', r2 => r2.request().url().startsWith(BASE) ? r2.continue() : r2.fulfill({ status: 200, body: '[]', contentType: 'application/json' }));
-await p.goto(BASE + '/?mt_v2=1&mt_name=Prueba'); await p.waitForTimeout(2500);
+await p.goto(BASE + '/?mt_v2=1&mt_name=' + encodeURIComponent(process.env.CLIENTE || 'Mauro Morón')); await p.waitForTimeout(2500);
 let mal = 0; const ok = (n, c, x = '') => { if (!c) mal++; console.log(`  ${c ? 'ok ' : 'MAL'}  ${n}${c ? '' : '  ' + x}`); };
 const ids = await p.evaluate(() => Object.keys(window.CAPSULAS_HISTORIAS));
 const faltan = [], anchas = [], noLeidas = [];
@@ -26,6 +26,7 @@ for (const id of ids) {
     // En minúsculas: los títulos de las columnas se ven en mayúsculas. «La idea» es solo
     // la etiqueta de la primera tarjeta, que va arriba junto al título.
     const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+    caja.querySelectorAll('details.vermas').forEach(d => { d.open = true; d.querySelector('summary').style.display = 'none'; });
     const visto = norm(caja.innerText + ' ' + [...caja.querySelectorAll('svg text')].map(t => t.textContent).join(' '));
     // Lo de la curva viene partido por « · » en dos renglones del gráfico.
     const falta = txt.flatMap(t => t.split(' · ')).map(norm).filter(t => t && t !== 'la idea' && !visto.includes(t));

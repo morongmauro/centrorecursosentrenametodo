@@ -11680,8 +11680,9 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 <script src="capsulas/manifest.js"></script>
 <script src="capsulas/capsulas.js"></script>
 <script src="capsulas/historias.js"></script>
-<script src="capsulas/profundidad.js"></script>
-<script src="capsulas/portadas.js?v=20261116b"></script>
+<script src="capsulas/profundidad.js?v=20261129a"></script>
+<script src="capsulas/nuevas.js?v=20261129a"></script>
+<script src="capsulas/portadas.js?v=20261129a"></script>
 <script src="podcast/podcasts.js"></script>
 
 <script>
@@ -16283,6 +16284,18 @@ function initBlurCarousel(scroller){ return initStepFlow(scroller); }
       // Hasta dónde va en cada cápsula, para el coach: «la abrió» (0) y luego
       // 25, 50 y 75 %. «Leída completa» sigue siendo la de siempre (capsula).
       // Cada hito viaja una sola vez (source 'avance', llave 'cap:<id>#<hito>').
+      // La primera respuesta a cada pregunta de opción, para el coach:
+      // source 'quiz', llave 'cap:<id>#q<n>', y en la etiqueta si acertó o
+      // qué confusión muestra la opción que eligió. Solo la primera vez.
+      window.emQuiz = function(id, n, op, bien, err){
+        if (!id || !n) return;
+        var k = id + '#q' + n, est = {};
+        try { est = JSON.parse(localStorage.getItem('em_cap_quiz') || '{}') || {}; } catch(e){ est = {}; }
+        if (est[k] != null) return;
+        est[k] = op;
+        try { localStorage.setItem('em_cap_quiz', JSON.stringify(est)); } catch(e){}
+        postEvent('quiz', 'cap:' + k, bien ? 'acertó' : ('falló · ' + (err || 'opción ' + (op + 1))));
+      };
       window.emAvance = function(id, pct){
         if (!id) return;
         var hitos = [0, 25, 50, 75], h = -1;
@@ -17471,6 +17484,19 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
 .v2-lec .v3 .todo li.si i::after { content:''; position:absolute; left:6px; top:5px; width:9px; height:5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg); }
 .v2-lec .v3 .todo li.si span { color:#8A8A8E; text-decoration:line-through; text-decoration-color:#C9C9CC; }
 /* 4 · Comprueba */
+.v2-lec .v3 .resumen30 { margin:16px 0 4px; padding:16px 16px 14px; border-radius:22px; background:#FFFFFF; box-shadow:0 12px 28px -20px rgba(0,0,0,.35); }
+.v2-lec .v3 .resumen30 .k { font-size:12.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#8A8A8E; }
+.v2-lec .v3 .resumen30 ol { list-style:none; margin:8px 0 0; padding:0; counter-reset:r; }
+.v2-lec .v3 .resumen30 li { counter-increment:r; display:flex; gap:10px; align-items:flex-start; margin-top:10px; font-size:16.5px; font-weight:700; line-height:1.32; color:#1D1D1F; }
+.v2-lec .v3 .resumen30 li::before { content:counter(r); flex:none; width:24px; height:24px; border-radius:99px; background:#F2C94C; color:#1F1F1F; display:grid; place-items:center; font-size:13px; font-weight:900; margin-top:-1px; }
+.v2-lec .v3 details.vermas { margin-top:6px; }
+.v2-lec .v3 details.vermas summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:800; color:#3C7BD6; padding:4px 0; }
+.v2-lec .v3 details.vermas summary::-webkit-details-marker { display:none; }
+.v2-lec .v3 details.vermas summary::after { content:'›'; font-size:18px; transition:transform .2s; }
+.v2-lec .v3 details.vermas[open] summary::after { transform:rotate(90deg); }
+.v2-lec .v3 details.vermas[open] summary { color:#8A8A8E; }
+.v2-lec .v3 .caso .k { font-size:12.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#B5561A; margin-bottom:6px; }
+.v2-lec .v3 .caso[data-caso="2"] { margin:22px 0 8px; padding:16px; border-radius:22px; background:#FFFFFF; box-shadow:0 12px 28px -20px rgba(0,0,0,.35); }
 .v2-lec .v3 .caso { margin-top:16px; } .v2-lec .v3 .caso p.lead { font-size:18px; font-weight:750; line-height:1.32; margin:0; color:#1D1D1F; }
 .v2-lec .v3 .ops button { border:0; background:#fff; } .v2-lec .v3 .ops button.ok { background:#46965A; color:#fff; } .v2-lec .v3 .ops button.mal { background:#FBF1EC; color:#A1A1A6; }
 .v2-lec .v3 .caso p.por { font-size:16px; line-height:1.5; color:#1D1D1F; margin:10px 0 0; }
@@ -17788,8 +17814,23 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (s.segmentos) out += '<div class="seg">' + s.segmentos.map(function(x){
       return '<div' + (x.fuerte ? ' class="fuerte"' : '') + ' style="flex:' + x.v + '">' + (x.v >= 8 ? x.v + ' %' : '') + '</div>'; }).join('') + '</div>'
       + '<div class="seg-pie">' + s.segmentos.map(function(x){ return '<span style="flex:' + x.v + '">' + esc(x.t) + '</span>'; }).join('') + '</div>';
-    if (s.p) out += '<p>' + esc(s.p) + '</p>';
+    if (s.p) out += s.fijo ? '<p>' + esc(s.p) + '</p>' : parrafo(s.p);
     return out + (extra || '') + '</div>';
+  }
+  // Un párrafo largo: la primera frase a la vista y el resto en «Ver más»,
+  // que se abre ahí mismo (no tapa nada ni frena la lectura).
+  function parrafo(t){
+    var txt = String(t || '');
+    if (txt.length < 150) return '<p>' + esc(txt) + '</p>';
+    var m = txt.match(/^(.{40,}?\.)\s+(.+)$/);
+    if (!m) return '<p>' + esc(txt) + '</p>';
+    return '<p>' + esc(m[1]) + '</p><details class="vermas"><summary>Ver más</summary><p>' + esc(m[2]) + '</p></details>';
+  }
+  // Una pregunta de situación (la de la mitad y la del final): toca una
+  // respuesta, ve por qué y el coach ve en el CRM si quedó una confusión.
+  function casoHTML(q, n){
+    return '<div class="caso" data-caso="' + n + '"><div class="k">' + (n === 2 ? 'Pruébalo' : 'Comprueba') + '</div><p class="lead">' + esc(q.q) + '</p><div class="ops">'
+      + q.op.map(function(o, k){ return '<button type="button" data-op="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="por" hidden>' + esc(q.por) + '</p></div>';
   }
   // Las piezas de la capa de coach (capsulas/profundidad.js).
   function tuyoHTML(T){
@@ -17849,9 +17890,10 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     var out = '<div class="hoja v3">'
       // La barra que queda fija al bajar (aparece al pasar los capítulos de arriba).
       + '<div class="tope"><div class="tope-in"><div class="fila"><button type="button" class="volver-f">‹ Lecturas</button><span class="t">' + esc(c.title) + '</span></div>' + pasosHTML() + '</div></div>'
-      + '<div class="hero"><img src="capsulas/portadas/' + esc(c.id) + '.jpg?v=20261116b" alt=""><button type="button" class="volver">‹ Lecturas</button></div>'
+      + '<div class="hero"><img src="capsulas/portadas/' + esc(c.id) + '.jpg?v=20261129a" alt=""><button type="button" class="volver">‹ Lecturas</button></div>'
       + '<div class="cat">' + esc(catNorm(c.cat)) + (num ? ' · cápsula ' + num : '') + ' · ' + esc(meta(c).replace(' de lectura', '')) + '</div>'
       + '<h1>' + esc(c.title) + '</h1>' + (h.sub ? '<div class="sub">' + esc(h.sub) + '</div>' : '')
+      + (x.resumen ? '<div class="resumen30"><div class="k">En 30 segundos</div><ol>' + x.resumen.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '')
       + '<div class="pasos-ini">' + pasosHTML() + '</div>';
     // 1 · Para qué te sirve.
     out += apertura(0);
@@ -17874,6 +17916,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (s.lista) { lista = s; return; }
       out += tema3(s, t, x, i);
     });
+    if (x.caso2) out += casoHTML(x.caso2, 2);
     if (x.criterio) out += '<div class="crit3"><div class="k">Criterio de coach</div><p>' + rico(x.criterio) + '</p></div>';
     if (x.mito) out += '<div class="mito3"><div class="k">Error común</div><div class="cree"><span>Se cree</span><s>' + esc(x.mito.cree) + '</s></div><div class="real"><span>En realidad</span><p>' + esc(x.mito.real) + '</p></div></div>';
     // 3 · De entender a hacer.
@@ -17885,15 +17928,15 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     }
     // 4 · Comprueba que te quedó.
     out += apertura(3);
-    if (x.caso) out += '<div class="caso"><p class="lead">' + esc(x.caso.q) + '</p><div class="ops">' + x.caso.op.map(function(o, k){ return '<button type="button" data-op="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="por" hidden>' + esc(x.caso.por) + '</p></div>';
-    if (x.pregunta) {
+    if (x.caso) out += casoHTML(x.caso, 1);
+    if (x.pregunta && preguntaPedida(c.id)) {
       var ya = respuestaGuardada(c.id);
       out += '<div class="pregunta"><div class="k">Tu coach te pregunta</div><p class="lead">' + esc(mayus(x.pregunta)) + '</p>'
         + (ya ? '<p class="enviado">Le respondiste: «' + esc(ya) + '»</p>' : '<textarea rows="3" maxlength="600" placeholder="Escribe tu respuesta…"></textarea><button type="button" class="enviar">Enviar a mi coach</button><p class="estado" hidden></p>') + '</div>';
     }
     if (regla) out += '<div class="regla" data-fin>' + esc(regla.regla[0]) + '<span>' + esc(regla.regla[1]) + '</span></div>';
     var sig = x.sigue && CAPSULAS.find(function(y){ return y.id === x.sigue; });
-    if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(sig.id) + '.jpg?v=20261116b" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ' · ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
+    if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(sig.id) + '.jpg?v=20261129a" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ' · ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
     if (regla && regla.fuente) out += '<div class="fuente">Fuentes: ' + esc(regla.fuente) + '</div>';
     var leida = capGetRead().indexOf(c.id) !== -1;
     return out + '<div class="botones"><button type="button" class="listo">' + (leida ? 'Listo' : 'Marcar como leída') + '</button></div></div>';
@@ -17929,6 +17972,12 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     }); });
     marcar();
   }
+  // La pregunta abierta sale solo si el coach la incluyó al enviarla
+  // (enlace con mt_preg=1 para esa cápsula); si no, la cápsula cierra con
+  // las preguntas de opción, que el coach ve sin tener que leer nada.
+  var PREG_KEY = 'em_cap_preg';
+  (function(){ try { var u = new URLSearchParams(location.search); if (u.get('mt_preg') === '1' && u.get('mt_id')) { var m = JSON.parse(localStorage.getItem(PREG_KEY) || '{}') || {}; m[u.get('mt_id')] = 1; localStorage.setItem(PREG_KEY, JSON.stringify(m)); } } catch (e) {} })();
+  function preguntaPedida(id){ try { return !!(JSON.parse(localStorage.getItem(PREG_KEY) || '{}') || {})[id] || !!respuestaGuardada(id); } catch (e) { return false; } }
   // La respuesta que ya mandó (solo en este teléfono), para no pedírsela dos veces.
   var RESP_KEY = 'em_cap_respuestas';
   function respuestaGuardada(id){ try { return (JSON.parse(localStorage.getItem(RESP_KEY) || '{}') || {})[id] || null; } catch (e) { return null; } }
@@ -17954,14 +18003,18 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
         });
       });
     });
-    var caso = caja.querySelector('.caso');
-    if (caso && x.caso) caso.querySelectorAll('.ops button').forEach(function(bt){
-      bt.addEventListener('click', function(){
-        var k = +bt.getAttribute('data-op');
-        caso.querySelectorAll('.ops button').forEach(function(o){ o.classList.remove('mal'); if (+o.getAttribute('data-op') === x.caso.ok) o.classList.add('ok'); });
-        if (k !== x.caso.ok) bt.classList.add('mal');
-        var por = caso.querySelector('.por'), r = x.caso.por.replace(/^Exacto[:.]\s*/, ''); r = r.charAt(0).toUpperCase() + r.slice(1);
-        por.hidden = false; por.innerHTML = k === x.caso.ok ? '<b>Exacto.</b> ' + esc(r) : '<b>Era «' + esc(x.caso.op[x.caso.ok]) + '».</b> ' + esc(r);
+    caja.querySelectorAll('.caso[data-caso]').forEach(function(caso){
+      var n = +caso.getAttribute('data-caso'), Q = n === 2 ? x.caso2 : x.caso;
+      if (!Q) return;
+      caso.querySelectorAll('.ops button').forEach(function(bt){
+        bt.addEventListener('click', function(){
+          var k = +bt.getAttribute('data-op');
+          caso.querySelectorAll('.ops button').forEach(function(o){ o.classList.remove('mal'); if (+o.getAttribute('data-op') === Q.ok) o.classList.add('ok'); });
+          if (k !== Q.ok) bt.classList.add('mal');
+          var por = caso.querySelector('.por'), r = Q.por.replace(/^Exacto[:.]\s*/, ''); r = r.charAt(0).toUpperCase() + r.slice(1);
+          por.hidden = false; por.innerHTML = k === Q.ok ? '<b>Exacto.</b> ' + esc(r) : '<b>Era «' + esc(Q.op[Q.ok]) + '».</b> ' + esc(r);
+          try { if (window.emQuiz) window.emQuiz(c.id, n, k, k === Q.ok, (Q.err && Q.err[k]) || ''); } catch (e) {}
+        });
       });
     });
     var pr = caja.querySelector('.pregunta .enviar');

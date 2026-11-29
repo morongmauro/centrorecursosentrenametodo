@@ -262,10 +262,11 @@
 // en la lista, el estante y la de la semana. Sin foto, queda el dibujo.
 (function () {
   var FOTOS = ['ent-01-capacidades', 'ent-02-crece-musculo', 'ent-03-lenguaje-rutina', 'ent-04-subir-peso', 'ent-05-orden-sesion',
-    'ent-06-entiende-rutina', 'nut-07-cada-macro', 'nut-08-grasa-y-musculo', 'nut-09-comer-sin-pesar', 'bie-10-dormir-mejor', 'bie-11-muevete-fuera'];
+    'ent-06-entiende-rutina', 'nut-07-cada-macro', 'nut-08-grasa-y-musculo', 'nut-09-comer-sin-pesar', 'bie-10-dormir-mejor', 'bie-11-muevete-fuera',
+    'ent-12-fases-repeticion', 'ent-13-dolor-bueno-malo', 'ent-14-respirar-al-levantar', 'ent-15-graba-tu-video', 'nut-16-peso-sube-baja'];
   var dibujo = window.CAP_PORTADA;
   window.CAP_PORTADA = function (id, u, op) {
-    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + id + '.jpg?v=20261116b" alt="" loading="lazy" decoding="async">';
+    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + id + '.jpg?v=20261129a" alt="" loading="lazy" decoding="async">';
     return dibujo ? dibujo(id, u, op) : '';
   };
   FOTOS.forEach(function (id) { if (window.CAP_PORTADAS && !window.CAP_PORTADAS[id]) window.CAP_PORTADAS[id] = function () { return ''; }; });
