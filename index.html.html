@@ -17820,11 +17820,16 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   // Un párrafo largo: la primera frase a la vista y el resto en «Ver más»,
   // que se abre ahí mismo (no tapa nada ni frena la lectura).
   function parrafo(t){
+    // A la vista, frases completas hasta pasar un poco más de la mitad del
+    // texto; el resto en «Ver más». Si lo que quedaría oculto es corto, va todo.
     var txt = String(t || '');
-    if (txt.length < 150) return '<p>' + esc(txt) + '</p>';
-    var m = txt.match(/^(.{40,}?\.)\s+(.+)$/);
-    if (!m) return '<p>' + esc(txt) + '</p>';
-    return '<p>' + esc(m[1]) + '</p><details class="vermas"><summary>Ver más</summary><p>' + esc(m[2]) + '</p></details>';
+    var fr = txt.match(/[^.]+\.(\s+|$)|[^.]+$/g) || [txt];
+    if (txt.length < 170 || fr.length < 2) return '<p>' + esc(txt) + '</p>';
+    var vis = '', i = 0;
+    while (i < fr.length && (vis.length < txt.length * 0.55 || !vis)) vis += fr[i++];
+    var resto = fr.slice(i).join('').trim();
+    if (resto.length < 70) return '<p>' + esc(txt) + '</p>';
+    return '<p>' + esc(vis.trim()) + '</p><details class="vermas"><summary>Ver más</summary><p>' + esc(resto) + '</p></details>';
   }
   // Una pregunta de situación (la de la mitad y la del final): toca una
   // respuesta, ve por qué y el coach ve en el CRM si quedó una confusión.
