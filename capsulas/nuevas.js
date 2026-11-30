@@ -4,7 +4,7 @@
 
    1. Cinco cápsulas nuevas: su texto (historias), su capa de coach
       (profundidad) y su entrada en la lista. Mientras Mauro las revisa,
-      SOLO las ve él (soloCoach): a los clientes no les aparecen.
+      Aprobadas el 30 nov: las ven todos.
 
    2. Para las 16 cápsulas:
         resumen · «En 30 segundos»: las 3 ideas que se lleva, arriba.
@@ -35,7 +35,7 @@
   NUEVAS.forEach(function (c) {
     if (L.some(function (y) { return y.id === c.id; })) return;
     c.file = 'capsulas/portadas/' + c.id + '.jpg';
-    c.nuevo = true; c.soloCoach = true;
+    c.nuevo = true;
     L.push(c);
   });
 
@@ -322,11 +322,5 @@
     if (x.caso && m.err) x.caso.err = m.err;
   });
 
-  // ── Mientras Mauro las revisa, las nuevas solo las ve él ─────────────
-  var nombre = '';
-  try { nombre = (JSON.parse(localStorage.getItem('em_client') || 'null') || {}).name || ''; } catch (e) {}
-  if (!nombre) try { nombre = new URLSearchParams(location.search).get('mt_name') || ''; } catch (e) {}
-  var llano = String(nombre).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  var esCoach = /^mauro moron\b/.test(llano);
-  if (!esCoach) for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].soloCoach) L.splice(i, 1);
+  // Aprobadas por Mauro (30 nov): las ven todos los clientes.
 })();

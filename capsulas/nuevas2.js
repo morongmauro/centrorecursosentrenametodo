@@ -3,8 +3,8 @@
    ═══════════════════════════════════════════════════════════════════════
    Mismo formato que capsulas/nuevas.js: texto (historias), capa de coach
    (profundidad), «En 30 segundos», dos preguntas con lo que cree quien
-   falla, y su entrada en la lista. Mientras Mauro las revisa, solo las ve
-   él (soloCoach). Va DESPUÉS de capsulas/nuevas.js.
+   falla, y su entrada en la lista. Las ven
+   todos (aprobadas el 30 nov). Va DESPUÉS de capsulas/nuevas.js.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   var H = window.CAPSULAS_HISTORIAS = window.CAPSULAS_HISTORIAS || {};
@@ -12,7 +12,7 @@
   var L = window.CAPSULAS_DATA = window.CAPSULAS_DATA || [];
   function nueva(c, h, x) {
     if (!L.some(function (y) { return y.id === c.id; })) {
-      c.file = 'capsulas/portadas/' + c.id + '.jpg'; c.nuevo = true; c.soloCoach = true; L.push(c);
+      c.file = 'capsulas/portadas/' + c.id + '.jpg'; c.nuevo = true; L.push(c);
     }
     H[c.id] = h; X[c.id] = x;
   }
@@ -418,10 +418,5 @@
     pregunta: '¿qué suele sacarte de tu rutina?', sigue: 'ent-21-poco-tiempo',
   });
 
-  // Mientras Mauro las revisa, solo las ve él (igual que en nuevas.js).
-  var nombre = '';
-  try { nombre = (JSON.parse(localStorage.getItem('em_client') || 'null') || {}).name || ''; } catch (e) {}
-  if (!nombre) try { nombre = new URLSearchParams(location.search).get('mt_name') || ''; } catch (e) {}
-  var esCoach = /^mauro moron\b/.test(String(nombre).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim());
-  if (!esCoach) for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].soloCoach) L.splice(i, 1);
+  // Aprobadas por Mauro (30 nov): las ven todos los clientes.
 })();
