@@ -17454,6 +17454,29 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
 .v2-lec .v3 .tema .filas div, .v2-lec .v3 .tema .cols > div:not(.fuerte), .v2-lec .v3 .tema .escala span:not(.si), .v2-lec .v3 .tema .seg div:not(.fuerte) { background:#fff; }
 .v2-lec .v3 .tema .bars .bb { background:#E6E1D8; }
 .v2-lec .v3 .tema .pasos li { border-left-color:var(--mc); }
+.v2-lec .v3 .tucaso { margin-top:16px; background:#fff; border-radius:20px; padding:16px 16px 14px; box-shadow:0 1px 0 rgba(31,31,31,.04), 0 8px 24px -14px rgba(31,31,31,.18); }
+.v2-lec .v3 .tucaso[hidden] { display:none; }
+.v2-lec .v3 .tucaso .k { display:inline-block; background:#1F1F1F; color:#F2C94C; border-radius:99px; padding:4px 10px; font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.v2-lec .v3 .tucaso h4 { font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.25; margin:10px 0 10px; color:#1F1F1F; }
+.v2-lec .v3 .tucaso .tabla .fila { display:grid; grid-template-columns:1fr 1fr 1.3fr; gap:8px; align-items:baseline; padding:9px 0; border-top:1px solid #EEECE6; font-size:15px; color:#3A3A3C; }
+.v2-lec .v3 .tucaso .tabla .fila.cab { border-top:0; padding-top:0; font-size:11.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#8E8E93; }
+.v2-lec .v3 .tucaso .tabla .fila b { color:#1F1F1F; font-weight:800; }
+.v2-lec .v3 .tucaso .tabla .fila span:last-child { font-variant-numeric:tabular-nums; font-weight:650; }
+.v2-lec .v3 .tucaso .tabla .fila.ult { background:#E7EFFB; margin:0 -10px; padding:9px 10px; border-radius:12px; border-top-color:transparent; }
+.v2-lec .v3 .tucaso .tabla .fila.ult span:last-child { color:#24579F; font-weight:800; }
+.v2-lec .v3 .tucaso .ver { display:flex; gap:10px; margin:12px 0 0; font-size:15px; line-height:1.45; color:#1F1F1F; font-weight:600; }
+.v2-lec .v3 .tucaso .ver i { flex:0 0 10px; height:10px; border-radius:99px; margin-top:6px; background:#3C7BD6; }
+.v2-lec .v3 .tucaso .ver.si i { background:#46965A; } .v2-lec .v3 .tucaso .ver.ojo i { background:#EE8434; }
+.v2-lec .v3 .tucaso .nota { margin:10px 0 0; font-size:12.5px; line-height:1.4; color:#8E8E93; }
+.v2-lec .v3 .tucaso .bars7 { display:flex; align-items:flex-end; gap:6px; height:112px; }
+.v2-lec .v3 .tucaso .bars7 > div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; min-width:0; }
+.v2-lec .v3 .tucaso .bars7 b { font-size:11.5px; font-weight:800; color:#1F1F1F; font-variant-numeric:tabular-nums; }
+.v2-lec .v3 .tucaso .bars7 i { width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background:#9CC0F0; }
+.v2-lec .v3 .tucaso .bars7 span { font-size:11.5px; font-weight:700; color:#8E8E93; }
+.v2-lec .v3 .tucaso .cifras { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.v2-lec .v3 .tucaso .cifras > div { background:#F7F6F2; border-radius:14px; padding:10px 12px; }
+.v2-lec .v3 .tucaso .cifras span { display:block; font-size:12px; font-weight:700; color:#6E6E73; line-height:1.3; }
+.v2-lec .v3 .tucaso .cifras b { display:block; font-size:22px; font-weight:850; letter-spacing:-.02em; color:#1F1F1F; margin-top:2px; }
 .v2-lec .v3 .tuyo { margin:16px -20px 0; border-radius:0; background:var(--mc); color:var(--mf); padding:16px 20px 18px; }
 .v2-lec .v3 .tuyo .k { color:var(--mf); opacity:.85; margin-bottom:4px; }
 .v2-lec .v3 .tuyo .big { margin-top:2px; } .v2-lec .v3 .tuyo .big b { font-size:42px; color:var(--mf); } .v2-lec .v3 .tuyo .big span { color:var(--mf); opacity:.92; }
@@ -17882,14 +17905,95 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     // Los dibujos del capítulo 2 van en su azul.
     out += seccion(Object.assign({}, s, { k: null }), ['#9CC0F0', '#3C7BD6', '#24579F'], '');
     if (x.tuyo && x.tuyo[i]) out += tuyoHTML(x.tuyo[i]);
+    if (s.barras && TUCASO[lecId]) out += '<div class="tucaso" data-tucaso hidden>' + TUCASO[lecId]() + '</div>';
     if (x.comida && x.comida.en === i) out += '<div class="comida-c"><div class="k">' + esc(x.comida.t) + '</div><div class="comida">' + x.comida.items.map(function(z){ return '<div><b>' + esc(z.t) + '</b>' + esc(z.d) + '</div>'; }).join('') + '</div>' + (x.comida.pie ? '<p class="pie">' + esc(x.comida.pie) + '</p>' : '') + '</div>';
     return out + '</div>';
   }
+  // ── «Tu caso»: lo que el cliente anotó en su app, en vez del ejemplo ──
+  // La app responde a em-pide-datos con su peso, sus pesajes y sus últimas
+  // series del ejercicio que más repite. Solo describe lo que anotó (nunca
+  // receta kilos); si no hay datos suficientes, la tarjeta no aparece y queda
+  // el ejemplo general de la cápsula.
+  var lecId = null;
+  var fechaCorta = function(f){ try { return new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', ''); } catch (e) { return f; } };
+  var diaCorto = function(f){ try { var d = new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short' }).replace('.', ''); return d.charAt(0).toUpperCase() + d.slice(1, 3); } catch (e) { return ''; } };
+  var NOTA_DATOS = '<p class="nota">Sale de lo que anotaste en tu app. Si algo no cuadra, lo revisamos juntos.</p>';
+  var TUCASO = {
+    'ent-04-subir-peso': function(){
+      var D = window.EM_DATOS, e = D && D.ejercicio;
+      if (!e || !e.sesiones || e.sesiones.length < 3) return '';
+      var u = e.unidad || 'kg', ult = e.sesiones[e.sesiones.length - 1], r = e.rango;
+      var filas = e.sesiones.map(function(z, k){
+        var esUlt = k === e.sesiones.length - 1;
+        return '<div class="fila' + (esUlt ? ' ult' : '') + '"><span>' + esc(fechaCorta(z.fecha)) + '</span><b>' + esc(fmtNum(z.peso, Math.round(z.peso * 100) % 10 ? 2 : Math.round(z.peso * 10) % 10 ? 1 : 0)) + ' ' + esc(u) + '</b><span>' + esc(z.reps.join(' · ')) + '</span></div>';
+      }).join('');
+      var v = '';
+      if (r) {
+        var min = Math.min.apply(null, ult.reps);
+        if (ult.reps.every(function(n){ return n >= r[1]; }))
+          v = '<p class="ver si"><i></i>En la última cerraste el tope de tu rango (' + r[1] + ') en todas las series. Es la señal de la que habla esta cápsula: si además te sobraban 2 o más, toca subir un escalón.</p>';
+        else if (min < r[0])
+          v = '<p class="ver ojo"><i></i>En la última, alguna serie quedó por debajo de ' + r[0] + '. Mantén ese peso hasta completar tu rango en todas.</p>';
+        else
+          v = '<p class="ver va"><i></i>En la última estuviste dentro de tu rango (' + r[0] + ' a ' + r[1] + '). La meta de la próxima: sumar una repetición en alguna serie.</p>';
+      }
+      return '<div class="k">Tu caso</div><h4>' + esc(e.nombre || 'Tu ejercicio más repetido') + ' · tus últimas ' + e.sesiones.length + ' sesiones</h4>'
+        + '<div class="tabla"><div class="fila cab"><span>Día</span><span>Peso</span><span>Repeticiones</span></div>' + filas + '</div>' + v + NOTA_DATOS;
+    },
+    'nut-16-peso-sube-baja': function(){
+      var D = window.EM_DATOS, ps = D && D.pesos;
+      if (!ps || ps.length < 3) return '';
+      var dia = function(f){ return Math.round(new Date(f + 'T12:00:00').getTime() / 864e5); };
+      var L = dia(ps[0].fecha);
+      var A = ps.filter(function(z){ return L - dia(z.fecha) <= 6; }).reverse();
+      var B = ps.filter(function(z){ var d = L - dia(z.fecha); return d >= 7 && d <= 13; });
+      if (A.length < 3) return '';
+      var prom = function(l){ return l.reduce(function(a, z){ return a + z.peso; }, 0) / l.length; };
+      var mx = Math.max.apply(null, A.map(function(z){ return z.peso; })), mn = Math.min.apply(null, A.map(function(z){ return z.peso; }));
+      var pa = prom(A), sp = mx - mn || 1;
+      var barras = '<div class="bars7">' + A.map(function(z){
+        return '<div><b>' + esc(fmtNum(z.peso, 1)) + '</b><i style="height:' + Math.round(22 + (z.peso - mn) / sp * 46) + 'px"></i><span>' + esc(diaCorto(z.fecha)) + '</span></div>';
+      }).join('') + '</div>';
+      var cifras = '<div class="cifras"><div><span>Promedio de tu semana</span><b>' + esc(fmtNum(pa, 1)) + ' kg</b></div>';
+      if (B.length >= 3) { var d = pa - prom(B); cifras += '<div><span>Frente a la semana anterior</span><b>' + (Math.abs(d) < 0.05 ? 'igual' : (d > 0 ? '+' : '−') + esc(fmtNum(Math.abs(d), 1)) + ' kg') + '</b></div>'; }
+      cifras += '</div>';
+      return '<div class="k">Tu caso</div><h4>Tus pesajes de la última semana</h4>' + barras + cifras
+        + '<p class="ver va"><i></i>Entre tu pesaje más alto y el más bajo hay ' + esc(fmtNum(mx - mn, 1)) + ' kg en la misma semana. Ese vaivén es agua y comida; el promedio es el que dice hacia dónde vas.</p>' + NOTA_DATOS;
+    }
+  };
+  function pintarTuCaso(){
+    if (!caja || !lecId || !TUCASO[lecId]) return;
+    caja.querySelectorAll('[data-tucaso]').forEach(function(el){ var h = TUCASO[lecId](); el.innerHTML = h; el.hidden = !h; });
+  }
+  // Su peso para «Tu número»: se rellena solo si no lo escribió él.
+  var PESO_AUTO = 'em_peso_auto';
+  function usarPesoApp(){
+    var D = window.EM_DATOS; if (!D || !(D.peso > 25 && D.peso < 300)) return;
+    var auto = false; try { auto = localStorage.getItem(PESO_AUTO) === '1' || !leerPeso(); } catch (e) {}
+    if (!auto) return;
+    try { localStorage.setItem(PESO_KEY, String(D.peso)); localStorage.setItem(PESO_AUTO, '1'); } catch (e) {}
+    if (caja) { var inp = caja.querySelector('.tuyo input'); if (inp && String(inp.value) !== String(D.peso)) { inp.value = D.peso; inp.dispatchEvent(new Event('input')); try { localStorage.setItem(PESO_AUTO, '1'); } catch (e) {} } }
+  }
+  var datosPedidos = 0;
+  function pedirDatos(){
+    if (window.EM_DATOS || !window.parent || window.parent === window || Date.now() - datosPedidos < 5000) return;
+    datosPedidos = Date.now();
+    try { window.parent.postMessage({ tipo: 'em-pide-datos' }, '*'); } catch (e) {}
+  }
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if (!d || d.tipo !== 'em-datos' || ev.source !== window.parent) return;
+    window.EM_DATOS = { peso: d.peso, pesos: Array.isArray(d.pesos) ? d.pesos : [], ejercicio: d.ejercicio || null };
+    usarPesoApp(); pintarTuCaso();
+  });
+  pedirDatos();
+
   // Lo hecho en «Aplica» (solo en este teléfono).
   var APL_KEY = 'em_cap_aplica';
   function aplicaDe(id){ try { var m = JSON.parse(localStorage.getItem(APL_KEY) || '{}') || {}; return m[id] || { hoy: false, l: [] }; } catch (e) { return { hoy: false, l: [] }; } }
   function aplicaGuardar(id, v){ try { var m = JSON.parse(localStorage.getItem(APL_KEY) || '{}') || {}; m[id] = v; localStorage.setItem(APL_KEY, JSON.stringify(m)); } catch (e) {} }
   function lectura(c){
+    lecId = c.id;
     var h = H[c.id], x = X[c.id] || {}, t = tema(c), P = h.pantallas, i0 = 0;
     var deTema = CAPSULAS.filter(function(y){ return catNorm(y.cat) === catNorm(c.cat); }), num = deTema.indexOf(c) + 1;
     var hecho = aplicaDe(c.id);
@@ -17998,9 +18102,9 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   function activar(c){
     var x = X[c.id] || {};
     caja.querySelectorAll('.tuyo input').forEach(function(inp){
-      inp.addEventListener('input', function(){
+      inp.addEventListener('input', function(ev){
         var v = parseFloat(String(inp.value).replace(',', '.'));
-        try { if (v > 25 && v < 300) localStorage.setItem(PESO_KEY, String(v)); } catch (e) {}
+        try { if (v > 25 && v < 300) localStorage.setItem(PESO_KEY, String(v)); if (ev.isTrusted) localStorage.removeItem(PESO_AUTO); } catch (e) {}
         caja.querySelectorAll('.tuyo').forEach(function(T){
           var d = T.getAttribute('data-tuyo').split(',').map(Number), b = T.querySelector('.big b'), pi = T.querySelector('.pista'), otra = T.querySelector('input');
           if (otra !== inp) otra.value = inp.value;
@@ -18085,6 +18189,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     document.body.style.overflow = 'hidden';
     caja.querySelector('.volver').addEventListener('click', cerrar);
     activar(c);
+    pintarTuCaso(); usarPesoApp(); pedirDatos();
     activarCapitulos(c);
     caja.querySelector('.listo').addEventListener('click', function(){ try { capMarkRead(c.id); } catch (e) {} guardarPos(c.id, 0); cerrar(); });
     // Al llegar a la regla queda leída (y viaja al coach por el mismo canal).
