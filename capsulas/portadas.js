@@ -268,7 +268,7 @@
     'nut-22-comer-fuera', 'nut-23-hambre-saciedad', 'nut-24-agua-y-sal', 'bie-25-estres-progreso', 'bie-26-ciclo-menstrual'];
   var dibujo = window.CAP_PORTADA;
   window.CAP_PORTADA = function (id, u, op) {
-    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + id + '.jpg?v=20261129a" alt="" loading="lazy" decoding="async">';
+    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + id + '.jpg?v=20261201a" alt="" loading="lazy" decoding="async">';
     return dibujo ? dibujo(id, u, op) : '';
   };
   FOTOS.forEach(function (id) { if (window.CAP_PORTADAS && !window.CAP_PORTADAS[id]) window.CAP_PORTADAS[id] = function () { return ''; }; });
