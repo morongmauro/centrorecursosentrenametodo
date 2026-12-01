@@ -265,10 +265,19 @@
     'ent-06-entiende-rutina', 'nut-07-cada-macro', 'nut-08-grasa-y-musculo', 'nut-09-comer-sin-pesar', 'bie-10-dormir-mejor', 'bie-11-muevete-fuera',
     'ent-12-fases-repeticion', 'ent-13-dolor-bueno-malo', 'ent-14-respirar-al-levantar', 'ent-15-graba-tu-video', 'nut-16-peso-sube-baja',
     'ent-17-calentamiento', 'ent-18-descanso-series', 'ent-19-semana-descarga', 'ent-20-cardio-y-pesas', 'ent-21-poco-tiempo',
-    'nut-22-comer-fuera', 'nut-23-hambre-saciedad', 'nut-24-agua-y-sal', 'bie-25-estres-progreso', 'bie-26-ciclo-menstrual'];
+    'nut-22-comer-fuera', 'nut-23-hambre-saciedad', 'nut-24-agua-y-sal', 'bie-25-estres-progreso', 'bie-26-ciclo-menstrual', 'bie-27-semana-mala'];
+  // Las que tienen una versión con hombre (archivo <id>-h.jpg). La de mujer es
+  // la de siempre. Se elige por el sexo de su ficha (lo manda la app con sus
+  // datos y queda guardado en este teléfono); sin dato, la de siempre.
+  var CON_HOMBRE = ['ent-01-capacidades', 'ent-02-crece-musculo', 'nut-08-grasa-y-musculo', 'bie-11-muevete-fuera', 'ent-12-fases-repeticion',
+    'ent-13-dolor-bueno-malo', 'ent-14-respirar-al-levantar', 'ent-15-graba-tu-video', 'ent-17-calentamiento', 'ent-18-descanso-series'];
+  window.emPortada = function (id) {
+    var sx = null; try { sx = localStorage.getItem('em_sexo'); } catch (e) {}
+    return sx === 'M' && CON_HOMBRE.indexOf(id) !== -1 ? id + '-h' : id;
+  };
   var dibujo = window.CAP_PORTADA;
   window.CAP_PORTADA = function (id, u, op) {
-    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + id + '.jpg?v=20261201a" alt="" loading="lazy" decoding="async">';
+    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + window.emPortada(id) + '.jpg?v=20261201b" alt="" loading="lazy" decoding="async">';
     return dibujo ? dibujo(id, u, op) : '';
   };
   FOTOS.forEach(function (id) { if (window.CAP_PORTADAS && !window.CAP_PORTADAS[id]) window.CAP_PORTADAS[id] = function () { return ''; }; });
