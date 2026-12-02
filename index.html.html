@@ -17155,9 +17155,10 @@ document.addEventListener('keydown', function(e){
     var d = document.createElement('div');
     d.className = 'v2-lect';
     d.innerHTML = modo === 'videos'
-      ? '<div class="v2-cab" data-v2-cab="videos"><div class="v2-cab-et">' + (document.documentElement.classList.contains('em-en-app') ? 'Videos · opcional' : 'Videos') + '</div>'
+      ? '<div class="v2-cab" data-v2-cab="videos"><div class="v2-cab-et">Videos</div>'
         + '<h1 class="v2-cab-h">Dale play<br><span>y aprende escuchando.</span></h1>'
-        + '<p class="v2-cab-sub">' + (document.documentElement.classList.contains('em-en-app') ? 'Para profundizar, cuando tengas tiempo. ' : '') + 'Los episodios que te recomiendo, para ver o escuchar cuando quieras.' + (nPod ? ' ' + nPod + ' en total.' : '') + '</p></div>'
+        + (document.documentElement.classList.contains('em-en-app') ? '<span class="v2-cab-tag sug" data-tag="sugerido">Sugerido</span>' : '')
+        + '<p class="v2-cab-sub">Los episodios que te recomiendo, para ver o escuchar cuando quieras.' + (nPod ? ' ' + nPod + ' en total.' : '') + '</p></div>'
       : '<div class="v2-cab curva con-aro" data-v2-cab="lecturas">'
         + '<div class="v2-cab-manchas" aria-hidden="true"><i></i><i></i><i></i></div><div class="v2-cab-banda" aria-hidden="true"></div>'
         + '<div class="v2-cab-ilus">' + aroVisto() + '</div>'
@@ -17183,14 +17184,18 @@ document.addEventListener('keydown', function(e){
     if (d.getAttribute('data-modo') === 'videos' || d.querySelector('[data-v2-cab="videos"]')) return;
     var guia = idPantalla === 's-guia-alimentacion';
     var et = d.querySelector('.v2-cab-et'), h = d.querySelector('.v2-cab-h'), il = d.querySelector('.v2-cab-ilus'), cab = d.querySelector('.v2-cab');
-    if (et) et.textContent = guia ? 'Guía de alimentación · opcional' : 'Cápsulas · lo esencial';
+    if (et) et.textContent = guia ? 'Guía de alimentación' : 'Cápsulas';
     if (h) h.innerHTML = guia ? 'Para profundizar,<br><span>cuando tengas tiempo.</span>' : 'Entiende por qué,<br><span>y aplica mejor.</span>';
+    // Debajo del título, la pastilla: Indispensable (cápsulas) o Sugerido (guía).
+    var tag = d.querySelector('.v2-cab-tag');
+    if (!tag && h) { tag = document.createElement('span'); h.insertAdjacentElement('afterend', tag); }
+    if (tag) { tag.className = 'v2-cab-tag ' + (guia ? 'sug' : 'ind'); tag.setAttribute('data-tag', guia ? 'sugerido' : 'indispensable'); tag.textContent = guia ? 'Sugerido' : 'Indispensable'; }
     if (il) il.style.display = guia ? 'none' : '';
     var pie = d.querySelector('.v2-cab-pie'); if (pie) pie.style.display = guia ? 'none' : '';
     if (cab) cab.classList.toggle('con-aro', !guia);
-    var sub = d.querySelector('.v2-cab-sub-guia');
-    if (guia && !sub && cab) { sub = document.createElement('p'); sub.className = 'v2-cab-sub v2-cab-sub-guia'; (d.querySelector('.v2-cab-txt') || cab).appendChild(sub); }
-    if (sub) { sub.textContent = 'Lo esencial está en las cápsulas. Aquí amplías cada tema a tu ritmo.'; sub.hidden = !guia; }
+    // Sin subtítulo en la guía: los capítulos se ven desde el principio.
+    var sub = d.querySelector('.v2-cab-sub-guia'); if (sub) sub.remove();
+    if (cab) cab.classList.toggle('es-guia', guia);
   }
   function poner(idPantalla, modo){
     var scr = document.getElementById(idPantalla);
@@ -17418,6 +17423,23 @@ html.em-v2 .v2-hcat { font-size:19px; font-weight:800; letter-spacing:-.02em; co
 html.em-v2 .v2-cap-eyebrow { font-size:21px; font-weight:800; letter-spacing:-.02em; color:#1F1F1F; margin:18px 2px 12px; }
 /* Buscador de cápsulas. */
 html.em-v2 .v2-busca-fila { display:flex; align-items:center; gap:10px; margin:14px 0 2px; }
+/* Indispensable / Sugerido: pastilla ovalada debajo del título de la sección. */
+html.em-v2 .v2-cab-tag { display:inline-block; align-self:flex-start; width:auto !important; max-width:max-content; margin:8px 0 0; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:800; letter-spacing:.01em; line-height:1.2; }
+html.em-v2 .v2-cab-tag.ind { background:#FDE3CC; color:#A94F12; }
+html.em-v2 .v2-cab-tag.sug { background:#F3EEE6; color:#C95F17; }
+html.em-v2 .v2-cab-tag[hidden] { display:none; }
+/* Guía: una línea separa la cabecera del título de la guía, y la portada es
+   corta para que los capítulos se vean desde el principio. */
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover { border-top:1px solid rgba(31,31,31,.13) !important; margin:6px 20px 0 !important; padding:14px 0 2px !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover-title { font-size:22px !important; line-height:1.15 !important; margin-top:0 !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover-line { margin:8px 0 !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover-statement { font-size:15px !important; margin:0 !important; white-space:normal !important; max-width:100% !important; width:auto !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover { width:auto !important; max-width:none !important; box-sizing:border-box !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover-head { display:none !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover::before, html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover::after { display:none !important; }
+html.em-en-app .v2-cab.es-guia { padding-bottom:6px !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .ga-cover-meta, html.em-en-app #s-guia-alimentacion #ga-hint, html.em-en-app #s-guia-alimentacion .v2-indice-s { display:none !important; }
+html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-indice { padding-top:4px !important; }
 html.em-v2 .v2-busca-fila > .v2-cap-busca { flex:1; margin:0; }
 html.em-v2 .v2-filtro-btn { position:relative; flex:none; width:46px; height:46px; border-radius:50%; border:1.5px solid #DDD6CA; background:#fff; color:#1F1F1F; display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 6px rgba(20,20,30,.06); }
 html.em-v2 .v2-filtro-btn.activo { border-color:#EE8434; color:#C95F17; }
@@ -18600,14 +18622,7 @@ html.em-v2 .screen .t, html.em-v2 .screen [class*="v2-pod"] b, html.em-v2 .scree
         html += '<div class="v2-pod-sec">Estás viendo</div><div class="v2-pod-pila">'
           + aMediasL.map(function(p){ return tarjeta(p, 'Lo dejaste a medias', 'Seguir', 'data-estas-viendo'); }).join('') + '</div>';
       }
-      var libres = PODCASTS.filter(function(p){ return visto.indexOf(p.id) === -1 && viendo.indexOf(p.id) === -1; });
-      var nuevos = libres.filter(function(p){ return p.nuevo; });
-      var pool = nuevos.length ? nuevos : libres;
-      if (pool.length) {
-        var semana = Math.floor((Date.now() - Date.UTC(2026, 0, 5)) / (7 * 864e5));
-        var rec = pool[((semana % pool.length) + pool.length) % pool.length];
-        html += '<div class="v2-pod-sec">Recomendado de la semana</div>' + tarjeta(rec, 'Para ti esta semana', 'Ver', 'data-recomendado-semana');
-      }
+      // (Sin «Recomendado de la semana»: directo a los videos por tema.)
       sig = null;
     }
     if (sig) {
