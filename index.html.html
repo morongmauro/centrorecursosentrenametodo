@@ -29,6 +29,9 @@
     var v2app = new URLSearchParams(location.search).get('mt_v2') === '1';
     try { if (v2app) sessionStorage.setItem('em_v2', '1'); else v2app = sessionStorage.getItem('em_v2') === '1'; } catch(e){}
     if (v2app || VISUAL_V2.indexOf(norm(n)) !== -1) document.documentElement.classList.add('em-v2');
+    // Dentro de la app: su barra de abajo ya lleva Cápsulas, Programa, Guía y
+    // Videos; el centro no repite un selector arriba.
+    try { if (v2app && window.parent !== window) document.documentElement.classList.add('em-en-app'); } catch(e){}
     // Abierto desde la app hacia una pantalla concreta (?mt_go): no se pinta
     // ninguna pantalla hasta llegar a esa. Antes se veía unos segundos la
     // portada vieja del centro y luego saltaba.
@@ -10028,6 +10031,7 @@ html.em-v2[data-v2lect="lecturas"] .screen.active > :not(.v2-lect) { animation:v
 .v2-cab-h { margin:8px 0 0; font-size:clamp(27px, 7.6vw, 34px); font-weight:800; line-height:1.08; letter-spacing:-0.03em; color:#1F1F1F; max-width:460px; }
 .v2-cab-h span { color:#C95F17; }
 .v2-cab-sub { margin:10px 0 0; font-size:16px; line-height:1.45; color:#6B6B6B; max-width:460px; }
+html.em-en-app .v2-lect-tabs { display:none !important; }
 html.em-v2[data-v2lect="lecturas"] .v2-lect { padding-top:0; }
 .v2-cab.curva { margin:0 -20px 4px; padding:calc(64px + env(safe-area-inset-top, 0px) + 26px) 20px 8px; }
 .v2-cab.curva .v2-cab-h { font-size:clamp(24px, 6.8vw, 29px); }
@@ -17097,9 +17101,9 @@ document.addEventListener('keydown', function(e){
     var d = document.createElement('div');
     d.className = 'v2-lect';
     d.innerHTML = modo === 'videos'
-      ? '<div class="v2-cab" data-v2-cab="videos"><div class="v2-cab-et">Videos</div>'
+      ? '<div class="v2-cab" data-v2-cab="videos"><div class="v2-cab-et">' + (document.documentElement.classList.contains('em-en-app') ? 'Videos · opcional' : 'Videos') + '</div>'
         + '<h1 class="v2-cab-h">Dale play<br><span>y aprende escuchando.</span></h1>'
-        + '<p class="v2-cab-sub">Los episodios que te recomiendo, para ver o escuchar cuando quieras.' + (nPod ? ' ' + nPod + ' en total.' : '') + '</p></div>'
+        + '<p class="v2-cab-sub">' + (document.documentElement.classList.contains('em-en-app') ? 'Para profundizar, cuando tengas tiempo. ' : '') + 'Los episodios que te recomiendo, para ver o escuchar cuando quieras.' + (nPod ? ' ' + nPod + ' en total.' : '') + '</p></div>'
       : '<div class="v2-cab curva con-aro" data-v2-cab="lecturas">'
         + '<div class="v2-cab-manchas" aria-hidden="true"><i></i><i></i><i></i></div><div class="v2-cab-banda" aria-hidden="true"></div>'
         + '<div class="v2-cab-ilus">' + aroVisto() + '</div>'
@@ -17116,6 +17120,22 @@ document.addEventListener('keydown', function(e){
       if (b && b.dataset.l !== aqui) go(b.dataset.l);
     });
     return d;
+  }
+  // Dentro de la app, la cabecera dice qué es cada pantalla y si es
+  // obligatoria u opcional: Cápsulas = lo esencial; Guía = para profundizar.
+  function ajustarCab(d, idPantalla){
+    if (!d || !document.documentElement.classList.contains('em-en-app')) return;
+    // La cabecera de Videos vive en la misma pantalla que Cápsulas: no se toca.
+    if (d.getAttribute('data-modo') === 'videos' || d.querySelector('[data-v2-cab="videos"]')) return;
+    var guia = idPantalla === 's-guia-alimentacion';
+    var et = d.querySelector('.v2-cab-et'), h = d.querySelector('.v2-cab-h'), il = d.querySelector('.v2-cab-ilus'), cab = d.querySelector('.v2-cab');
+    if (et) et.textContent = guia ? 'Guía de alimentación · opcional' : 'Cápsulas · lo esencial';
+    if (h) h.innerHTML = guia ? 'Para profundizar,<br><span>cuando tengas tiempo.</span>' : 'Entiende por qué,<br><span>y aplica mejor.</span>';
+    if (il) il.style.display = guia ? 'none' : '';
+    if (cab) cab.classList.toggle('con-aro', !guia);
+    var sub = d.querySelector('.v2-cab-sub-guia');
+    if (guia && !sub && cab) { sub = document.createElement('p'); sub.className = 'v2-cab-sub v2-cab-sub-guia'; (d.querySelector('.v2-cab-txt') || cab).appendChild(sub); }
+    if (sub) { sub.textContent = 'Lo esencial está en las cápsulas. Aquí amplías cada tema a tu ritmo.'; sub.hidden = !guia; }
   }
   function poner(idPantalla, modo){
     var scr = document.getElementById(idPantalla);
@@ -17136,11 +17156,13 @@ document.addEventListener('keydown', function(e){
     // cambio es un fundido del contenido, no una recarga.
     if (viejo && viejo.getAttribute('data-modo') === modo) {
       viejo.querySelectorAll('[data-l]').forEach(function(b){ var on = b.getAttribute('data-l') === idPantalla; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      ajustarCab(viejo, idPantalla);
       llenarAros();
       return;
     }
     if (viejo) viejo.remove();
     var nuevo = bloque(modo, idPantalla); nuevo.setAttribute('data-modo', modo);
+    ajustarCab(nuevo, idPantalla);
     scr.insertBefore(nuevo, scr.firstChild);
     llenarAros(); animarLibro();
   }
