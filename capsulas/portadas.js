@@ -271,13 +271,28 @@
   // datos y queda guardado en este teléfono); sin dato, la de siempre.
   var CON_HOMBRE = ['ent-01-capacidades', 'ent-02-crece-musculo', 'nut-08-grasa-y-musculo', 'bie-11-muevete-fuera', 'ent-12-fases-repeticion',
     'ent-13-dolor-bueno-malo', 'ent-14-respirar-al-levantar', 'ent-15-graba-tu-video', 'ent-17-calentamiento', 'ent-18-descanso-series'];
+  // Su sexo: el que trae la dirección (?mt_sx, lo pone la app) o el guardado
+  // de la última vez ('X' = su ficha no lo tiene). null = todavía no se sabe.
+  window.emSexo = function () {
+    var s = null;
+    try { s = new URLSearchParams(location.search).get('mt_sx'); } catch (e) {}
+    if (s === 'M' || s === 'F') return s;
+    try { s = localStorage.getItem('em_sexo'); } catch (e) {}
+    return s === 'M' || s === 'F' || s === 'X' ? s : null;
+  };
+  var enApp = (function () { try { return window.parent !== window && !!new URLSearchParams(location.search).get('mt_name'); } catch (e) { return false; } })();
+  // Abierto desde la app sin saber aún su sexo: esas portadas esperan (un
+  // instante, hasta que la app manda sus datos) en vez de mostrar la de
+  // mujer y cambiar delante del cliente.
+  window.emPortadaEspera = function (id) { return enApp && !window.EM_SEXO_LISTO && window.emSexo() === null && CON_HOMBRE.indexOf(id) !== -1; };
+  window.EM_VACIA = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   window.emPortada = function (id) {
-    var sx = null; try { sx = localStorage.getItem('em_sexo'); } catch (e) {}
-    return sx === 'M' && CON_HOMBRE.indexOf(id) !== -1 ? id + '-h' : id;
+    return window.emSexo() === 'M' && CON_HOMBRE.indexOf(id) !== -1 ? id + '-h' : id;
   };
   var dibujo = window.CAP_PORTADA;
   window.CAP_PORTADA = function (id, u, op) {
-    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + window.emPortada(id) + '.jpg?v=20261201b" alt="" loading="lazy" decoding="async">';
+    if (FOTOS.indexOf(id) !== -1 && window.emPortadaEspera(id)) return '<img class="cap-foto" src="' + window.EM_VACIA + '" alt="" data-espera>';
+    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + window.emPortada(id) + '.jpg?v=20261201c" alt="" loading="lazy" decoding="async">';
     return dibujo ? dibujo(id, u, op) : '';
   };
   FOTOS.forEach(function (id) { if (window.CAP_PORTADAS && !window.CAP_PORTADAS[id]) window.CAP_PORTADAS[id] = function () { return ''; }; });
