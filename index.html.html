@@ -11683,7 +11683,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 <script src="capsulas/profundidad.js?v=20261202a"></script>
 <script src="capsulas/nuevas.js?v=20261130b"></script>
 <script src="capsulas/nuevas2.js?v=20261202a"></script>
-<script src="capsulas/portadas.js?v=20261202a"></script>
+<script src="capsulas/portadas.js?v=20261202b"></script>
 <script src="podcast/podcasts.js"></script>
 
 <script>
@@ -18019,7 +18019,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
         // Cambia lo que le toca ver (lo solo para mujeres): se arma la lista de nuevo.
         try { CAPSULAS = capConstruirLista(capParaMi(window.CAPSULAS_DATA), CAP_FILES); } catch (e) {}
         try { if (typeof capRender === 'function') capRender(); } catch (e) {}
-        if (caja && actual) { var hi = caja.querySelector('.hero img'); if (hi && window.emPortada) hi.src = 'capsulas/portadas/' + window.emPortada(actual.id) + '.jpg?v=20261201c'; }
+        if (caja && actual) { var hi = caja.querySelector('.hero img'); if (hi && window.emPortada) hi.src = 'capsulas/portadas/' + window.emPortada(actual.id) + '.jpg?v=20261202b'; }
       }
     }
     usarPesoApp(); pintarTuCaso();
@@ -18031,7 +18031,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (window.EM_SEXO_LISTO) return;
     window.EM_SEXO_LISTO = true;
     if (document.querySelector('img[data-espera]')) { try { capRender(); } catch (e) {} }
-    if (caja && actual) { var hi = caja.querySelector('.hero img'); if (hi && hi.src === window.EM_VACIA) hi.src = 'capsulas/portadas/' + window.emPortada(actual.id) + '.jpg?v=20261201c'; }
+    if (caja && actual) { var hi = caja.querySelector('.hero img'); if (hi && hi.src === window.EM_VACIA) hi.src = 'capsulas/portadas/' + window.emPortada(actual.id) + '.jpg?v=20261202b'; }
   }, 2500);
 
   // Lo hecho en «Aplica» (solo en este teléfono).
@@ -18046,7 +18046,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     var out = '<div class="hoja v3">'
       // La barra que queda fija al bajar (aparece al pasar los capítulos de arriba).
       + '<div class="tope"><div class="tope-in"><div class="fila"><button type="button" class="volver-f">‹ Lecturas</button><span class="t">' + esc(c.title) + '</span></div>' + pasosHTML() + '</div></div>'
-      + '<div class="hero"><img src="' + (window.emPortadaEspera && window.emPortadaEspera(c.id) ? window.EM_VACIA : 'capsulas/portadas/' + esc(window.emPortada ? window.emPortada(c.id) : c.id) + '.jpg?v=20261201c') + '" alt=""><button type="button" class="volver">‹ Lecturas</button></div>'
+      + '<div class="hero"><img src="' + (window.emPortadaEspera && window.emPortadaEspera(c.id) ? window.EM_VACIA : 'capsulas/portadas/' + esc(window.emPortada ? window.emPortada(c.id) : c.id) + '.jpg?v=20261202b') + '" alt=""><button type="button" class="volver">‹ Lecturas</button></div>'
       + '<div class="cat">' + esc(catNorm(c.cat)) + (num ? ' · cápsula ' + num : '') + ' · ' + esc(meta(c).replace(' de lectura', '')) + '</div>'
       + '<h1>' + esc(c.title) + '</h1>' + (h.sub ? '<div class="sub">' + esc(h.sub) + '</div>' : '')
       + (x.resumen ? '<div class="resumen30"><div class="k">En 30 segundos</div><ol>' + x.resumen.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '')
@@ -18095,7 +18095,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     }
     if (regla) out += '<div class="regla" data-fin>' + esc(regla.regla[0]) + '<span>' + esc(regla.regla[1]) + '</span></div>';
     var sig = x.sigue && CAPSULAS.find(function(y){ return y.id === x.sigue; });
-    if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(sig.id) : sig.id) + '.jpg?v=20261201c" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ' · ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
+    if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(sig.id) : sig.id) + '.jpg?v=20261202b" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ' · ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
     if (regla && regla.fuente) out += '<div class="fuente">Fuentes: ' + esc(regla.fuente) + '</div>';
     var leida = capGetRead().indexOf(c.id) !== -1;
     return out + '<div class="botones"><button type="button" class="listo">' + (leida ? 'Listo' : 'Marcar como leída') + '</button></div></div>';

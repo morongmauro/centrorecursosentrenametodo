@@ -292,7 +292,7 @@
   var dibujo = window.CAP_PORTADA;
   window.CAP_PORTADA = function (id, u, op) {
     if (FOTOS.indexOf(id) !== -1 && window.emPortadaEspera(id)) return '<img class="cap-foto" src="' + window.EM_VACIA + '" alt="" data-espera>';
-    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + window.emPortada(id) + '.jpg?v=20261201c" alt="" loading="lazy" decoding="async">';
+    if (FOTOS.indexOf(id) !== -1) return '<img class="cap-foto" src="capsulas/portadas/mini/' + window.emPortada(id) + '.jpg?v=20261202b" alt="" decoding="async">';
     return dibujo ? dibujo(id, u, op) : '';
   };
   FOTOS.forEach(function (id) { if (window.CAP_PORTADAS && !window.CAP_PORTADAS[id]) window.CAP_PORTADAS[id] = function () { return ''; }; });
