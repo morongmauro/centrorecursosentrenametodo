@@ -17519,6 +17519,11 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
 .v2-lec .v3 .sem3 { margin-top:22px; } .v2-lec .v3 .sem3 .cab { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; }
 .v2-lec .v3 .sem3 .k { color:#2E6B3E; } .v2-lec .v3 .sem3 h3 { font-size:20px; font-weight:800; letter-spacing:-.02em; margin:3px 0 0; }
 .v2-lec .v3 .sem3 .cont { flex:none; font-size:13px; font-weight:800; color:#2E6B3E; background:#E4F1E7; border-radius:99px; padding:4px 10px; }
+.v2-lec .v3 .lista3 { list-style:none; margin:8px 0 0; padding:0; }
+.v2-lec .v3 .lista3 li { display:flex; gap:12px; align-items:flex-start; padding:11px 0; border-top:1px solid #E6E1D8; font-size:16px; line-height:1.45; color:#1D1D1F; }
+.v2-lec .v3 .lista3 li:first-child { border-top:0; }
+.v2-lec .v3 .lista3 li b { flex:none; width:8px; height:8px; border-radius:50%; background:#46965A; margin-top:8px; }
+.v2-lec .v3 .caso[data-caso="1"] { margin:14px 0 8px; padding:16px; border-radius:22px; background:#FFFFFF; box-shadow:0 12px 28px -20px rgba(0,0,0,.35); }
 .v2-lec .v3 .todo { list-style:none; margin:8px 0 0; padding:0; }
 .v2-lec .v3 .todo li { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid #E6E1D8; font-size:16px; line-height:1.42; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .v2-lec .v3 .todo li:first-child { border-top:0; }
@@ -17876,8 +17881,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   }
   // Una pregunta de situación (la de la mitad y la del final): toca una
   // respuesta, ve por qué y el coach ve en el CRM si quedó una confusión.
-  function casoHTML(q, n){
-    return '<div class="caso" data-caso="' + n + '"><div class="k">' + (n === 2 ? 'Pruébalo' : 'Comprueba') + '</div><p class="lead">' + esc(q.q) + '</p><div class="ops">'
+  function casoHTML(q, n, rot){
+    return '<div class="caso" data-caso="' + n + '"><div class="k">' + esc(rot || (n === 2 ? 'Pruébalo' : 'Comprueba')) + '</div><p class="lead">' + esc(q.q) + '</p><div class="ops">'
       + q.op.map(function(o, k){ return '<button type="button" data-op="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="por" hidden>' + esc(q.por) + '</p></div>';
   }
   // Las piezas de la capa de coach (capsulas/profundidad.js).
@@ -18055,19 +18060,22 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (s.lista) { lista = s; return; }
       out += tema3(s, t, x, i);
     });
-    if (x.caso2) out += casoHTML(x.caso2, 2);
     if (x.criterio) out += '<div class="crit3"><div class="k">Criterio de coach</div><p>' + rico(x.criterio) + '</p></div>';
     if (x.mito) out += '<div class="mito3"><div class="k">Error común</div><div class="cree"><span>Se cree</span><s>' + esc(x.mito.cree) + '</s></div><div class="real"><span>En realidad</span><p>' + esc(x.mito.real) + '</p></div></div>';
     // 3 · De entender a hacer.
     if (x.hoy || lista) {
       out += apertura(2);
-      if (x.hoy) out += '<div class="hoy3"><div class="k">Hazlo hoy · 2 minutos</div><p class="l">' + esc(x.hoy.t) + '</p><p>' + esc(x.hoy.p) + '</p><button type="button" class="hecho' + (hecho.hoy ? ' si' : '') + '">' + (hecho.hoy ? '✓ Revisado' : 'Ya lo revisé') + '</button></div>';
-      if (lista) out += '<div class="sem3"><div class="cab"><div><div class="k">Esta semana</div><h3>' + esc(lista.k || 'Cómo lo aplicas') + '</h3></div><span class="cont">' + hecho.l.length + ' de ' + lista.lista.length + '</span></div><ul class="todo">'
-        + lista.lista.map(function(l, k){ return '<li data-i="' + k + '"' + (hecho.l.indexOf(k) !== -1 ? ' class="si"' : '') + '><i></i><span>' + esc(l) + '</span></li>'; }).join('') + '</ul></div>';
+      // Solo para leer: lo único que se toca está en «Comprueba que te quedó».
+      if (x.hoy) out += '<div class="hoy3"><div class="k">Hazlo hoy · 2 minutos</div><p class="l">' + esc(x.hoy.t) + '</p><p>' + esc(x.hoy.p) + '</p></div>';
+      if (lista) out += '<div class="sem3"><div class="cab"><div><div class="k">Esta semana</div><h3>' + esc(lista.k || 'Cómo lo aplicas') + '</h3></div></div><ul class="lista3">'
+        + lista.lista.map(function(l){ return '<li><b></b><span>' + esc(l) + '</span></li>'; }).join('') + '</ul></div>';
     }
     // 4 · Comprueba que te quedó.
     out += apertura(3);
-    if (x.caso) out += casoHTML(x.caso, 1);
+    // Las dos preguntas juntas: es lo único interactivo de la cápsula.
+    var nPreg = (x.caso2 ? 1 : 0) + (x.caso ? 1 : 0);
+    if (x.caso2) out += casoHTML(x.caso2, 2, nPreg > 1 ? 'Pregunta 1 de 2' : 'Comprueba');
+    if (x.caso) out += casoHTML(x.caso, 1, nPreg > 1 ? 'Pregunta 2 de 2' : 'Comprueba');
     if (x.pregunta && preguntaPedida(c.id)) {
       var ya = respuestaGuardada(c.id);
       out += '<div class="pregunta"><div class="k">Tu coach te pregunta</div><p class="lead">' + esc(mayus(x.pregunta)) + '</p>'
