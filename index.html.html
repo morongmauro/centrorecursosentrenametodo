@@ -11682,7 +11682,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 <script src="capsulas/historias.js"></script>
 <script src="capsulas/profundidad.js?v=20261129a"></script>
 <script src="capsulas/nuevas.js?v=20261130b"></script>
-<script src="capsulas/nuevas2.js?v=20261130b"></script>
+<script src="capsulas/nuevas2.js?v=20261202a"></script>
 <script src="capsulas/portadas.js?v=20261201b"></script>
 <script src="podcast/podcasts.js"></script>
 
@@ -12335,7 +12335,26 @@ function capConstruirLista(escritasRaw, archivos){
   return catAgrupar(escritas.sort(function(a, b){ return capOrden(a) - capOrden(b); }));
 }
 
-var CAPSULAS = capConstruirLista(window.CAPSULAS_DATA, CAP_FILES);
+// Las que son solo para mujeres (soloMujeres) salen solo si su ficha dice F.
+// El sexo lo manda la app (?mt_sx o con sus datos) y queda en este teléfono.
+// El coach (Mauro) las ve todas.
+function capSexo(){
+  var s = null;
+  try { s = new URLSearchParams(location.search).get('mt_sx'); } catch (e) {}
+  if (s === 'F' || s === 'M') { try { localStorage.setItem('em_sexo', s); } catch (e) {} return s; }
+  try { s = localStorage.getItem('em_sexo'); } catch (e) {}
+  return s === 'F' || s === 'M' ? s : null;
+}
+function capEsCoach(){
+  var n = null;
+  try { n = new URLSearchParams(location.search).get('mt_name') || (JSON.parse(localStorage.getItem('em_client') || 'null') || {}).name; } catch (e) {}
+  return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim() === 'mauro moron';
+}
+function capParaMi(lista){
+  var sx = capSexo(), coach = capEsCoach();
+  return (lista || []).filter(function(c){ return !c.soloMujeres || sx === 'F' || coach; });
+}
+var CAPSULAS = capConstruirLista(capParaMi(window.CAPSULAS_DATA), CAP_FILES);
 
 // ── CARGA DE LA IMAGEN, TOLERANTE A LA EXTENSIÓN ──────────────────────
 // El listado dice .png, pero la imagen subida puede ser .jpg, .jpeg, .webp
@@ -17988,6 +18007,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (d.sexo === 'M' || d.sexo === 'F') {
       var antes = null; try { antes = localStorage.getItem('em_sexo'); localStorage.setItem('em_sexo', d.sexo); } catch (e) {}
       if (antes !== d.sexo) {
+        // Cambia lo que le toca ver (lo solo para mujeres): se arma la lista de nuevo.
+        try { CAPSULAS = capConstruirLista(capParaMi(window.CAPSULAS_DATA), CAP_FILES); } catch (e) {}
         try { if (typeof capRender === 'function') capRender(); } catch (e) {}
         if (caja && actual) { var hi = caja.querySelector('.hero img'); if (hi && window.emPortada) hi.src = 'capsulas/portadas/' + window.emPortada(actual.id) + '.jpg?v=20261201b'; }
       }

@@ -344,7 +344,7 @@
     pregunta: '¿qué es lo que más te está estresando en esta época?', sigue: 'bie-10-dormir-mejor',
   });
 
-  nueva({ id: 'bie-26-ciclo-menstrual', cat: 'Bienestar general', title: 'Entrenar con tu ciclo menstrual', nota: 'Escucha tu cuerpo, sin dejar de entrenar.' }, {
+  nueva({ id: 'bie-26-ciclo-menstrual', cat: 'Bienestar general', soloMujeres: true, title: 'Entrenar con tu ciclo menstrual', nota: 'Escucha tu cuerpo, sin dejar de entrenar.' }, {
     sub: 'Escucha tu cuerpo, sin dejar de entrenar.',
     pantallas: [
       { k: 'La idea', ico: 'calendario', h: 'Puedes entrenar en todas las fases de tu ciclo.',
