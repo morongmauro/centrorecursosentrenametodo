@@ -250,9 +250,9 @@ window.CAPSULAS_HISTORIAS = {
       { k: 'Recomposición · las dos cosas a la vez', ico: 'ciclo', n: '±5 %', nl: 'alrededor de tu mantenimiento',
         p: 'Significa subir masa muscular mientras baja la grasa corporal. La báscula se mueve poco y aun así el cuerpo cambia. Se trabaja con proteína alta y entrenamiento progresivo, y para quien ya está en un punto intermedio es el camino que se sostiene durante años.' },
       { k: 'Déficit · cuando hay grasa que reducir', ico: 'abajo', n: '−10 a −25 %', nl: 'por debajo de tu gasto · perdiendo 0,5 a 1 % de tu peso por semana',
-        p: 'Tiene sentido cuando reducir grasa es la prioridad y hay margen para hacerlo. Más agresivo aumenta la parte que sale de masa muscular y baja tu rendimiento.' },
+        p: 'Tiene sentido cuando reducir grasa es la prioridad y hay margen para hacerlo. Más agresivo aumenta la parte que sale de masa muscular y baja tu rendimiento. Ejemplo: con 70 kg, el ritmo sano es de 0,35 a 0,7 kg por semana.' },
       { k: 'Superávit · cuando buscas ganar tamaño', ico: 'flecha', n: '+5 a +15 %', nl: 'por encima de tu gasto · ganando 0,25 a 0,5 % del peso por semana',
-        p: 'Es la fase para construir músculo más rápido y suele responder a un objetivo estético concreto. Comer mucho más no acelera el músculo: acelera la grasa, que después toca revertir.' },
+        p: 'Es la fase para construir músculo más rápido y suele responder a un objetivo estético concreto. Comer mucho más no acelera el músculo: acelera la grasa, que después toca revertir. Ejemplo: con 70 kg, de 0,18 a 0,35 kg por semana.' },
       { k: 'Las tres direcciones, y para quién es cada una', cols: [
         { t: 'Déficit', v: '−10 a −25 %', d: 'cuando hay grasa que reducir' },
         { t: 'Recomposición', v: '±5 %', d: 'ganas músculo y pierdes grasa', fuerte: true },

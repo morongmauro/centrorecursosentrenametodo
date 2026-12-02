@@ -11679,8 +11679,8 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
      sin tocar código. Va ANTES de capsulas.js. -->
 <script src="capsulas/manifest.js"></script>
 <script src="capsulas/capsulas.js"></script>
-<script src="capsulas/historias.js?v=20261202a"></script>
-<script src="capsulas/profundidad.js?v=20261202a"></script>
+<script src="capsulas/historias.js?v=20261202b"></script>
+<script src="capsulas/profundidad.js?v=20261202b"></script>
 <script src="capsulas/nuevas.js?v=20261130b"></script>
 <script src="capsulas/nuevas2.js?v=20261202a"></script>
 <script src="capsulas/portadas.js?v=20261202b"></script>
@@ -13530,7 +13530,13 @@ function mtAtajoAplicar(){
   if (ir === 'home') { try { go('s-home'); } catch(e){} mtListo(); return true; }
   // «Hoy» de Aprendizaje en el Meal Tracker recomienda piezas concretas: cada
   // parte del onboarding y la guía abren su pantalla.
-  if (MT_PANTALLAS[ir]) { try { go(MT_PANTALLAS[ir]); } catch(e){} mtListo(); return true; }
+  if (MT_PANTALLAS[ir]) {
+    try { go(MT_PANTALLAS[ir]); } catch(e){}
+    mtListo();
+    // Un capítulo concreto de la guía (lo manda el coach o una cápsula).
+    if (ir === 'guia' && id) guiaIrA(id);
+    return true;
+  }
   var pestana = (ir === 'podcast' || ir === 'pod' || ir === 'videos') ? 'pod' : 'info';
   try { go(pestana === 'pod' ? 's-podcast' : 's-capsulas'); } catch(e){ mtListo(); return true; }
   mtListo();
@@ -13552,6 +13558,25 @@ function mtAtajoAplicar(){
   }, 320);
   return true;
 }
+
+// Abre la guía en un capítulo o sección (el id de su título). La guía se
+// carga aparte, así que se espera a que el título exista (hasta 8 s).
+function guiaIrA(slug){
+  try { go('s-guia-alimentacion'); } catch(e){}
+  var n = 0;
+  var t = setInterval(function(){
+    n++;
+    if (document.getElementById(slug)) {
+      var ok = false;
+      // Visual nueva: la guía va por capítulos (índice → capítulo abierto).
+      if (typeof window.v2AbrirEnGuia === 'function' && document.documentElement.classList.contains('em-v2')) { try { ok = window.v2AbrirEnGuia(slug); } catch(e){} }
+      if (!ok && typeof gaGoToSection === 'function') { try { gaGoToSection(slug, true); ok = true; } catch(e){} }
+      if (ok) clearInterval(t);
+    }
+    else if (n > 40) clearInterval(t);
+  }, 200);
+}
+window.guiaIrA = guiaIrA;
 
 // Con el centro ya abierto dentro del Meal Tracker, cambiar de pantalla desde
 // su barra no recarga la página: llega un mensaje y se navega aquí mismo.
@@ -16947,6 +16972,13 @@ document.addEventListener('keydown', function(e){
   // pintarlo al instante la próxima vez). Arranca en 0 y se llena.
   var AV_KEY = 'em_v2_material_visto';
   function pctVisto(){ try { var v = localStorage.getItem(AV_KEY); return v === null ? null : Math.max(0, Math.min(100, parseInt(v, 10) || 0)); } catch(e){ return null; } }
+  // Lo que se lee en el centro del aro: lo visto del total («3/36»), como en
+  // la app. Con pocas piezas el % redondeaba a 0 y parecía que no contaba.
+  function textoVisto(){
+    var d = null; try { d = JSON.parse(localStorage.getItem('em_v2_material_visto_datos') || 'null'); } catch(e){}
+    if (d && d.total) return (Number(d.vistas) || 0) + '/' + d.total;
+    var p = pctVisto(); return p === null ? '–' : p + ' %';
+  }
   function aroVisto(){
     var p = pctVisto();
     // Como en la app: el blob naranja (cuadrado curvo girado 12°), encima el
@@ -16956,14 +16988,14 @@ document.addEventListener('keydown', function(e){
       + '<div class="v2-blob-vd" aria-hidden="true" style="clip-path:path(\'M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z\')"></div><svg class="v2-blob-d" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="v2bdc"><path d="M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z"/></clipPath><filter id="v2bdg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter><filter id="v2bdf" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.8"/></filter><linearGradient id="v2bdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.7)"/><stop offset=".45" stop-color="rgba(255,255,255,.15)"/><stop offset="1" stop-color="rgba(255,255,255,.6)"/></linearGradient><linearGradient id="v2bdb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.15)"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/><stop offset="1" stop-color="rgba(255,255,255,.22)"/></linearGradient><radialGradient id="v2bdh" cx="30%" cy="22%" r="45%"><stop offset="0" stop-color="rgba(255,255,255,.5)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient><filter id="v2bdi" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs><path d="M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z" fill="rgba(255,255,255,.22)"/><g clip-path="url(#v2bdc)"><path d="M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="24" filter="url(#v2bdg)"/><path d="M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2" filter="url(#v2bdf)"/><path d="M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z" fill="none" stroke="url(#v2bdb)" stroke-width="22" filter="url(#v2bdi)"/><ellipse cx="54" cy="38" rx="46" ry="26" fill="url(#v2bdh)" opacity="0.45" transform="rotate(-20 56 40)"/><path d="M200.0 100.0L199.8 127.7L199.2 139.8L198.2 149.1L196.8 156.9L195.0 163.6L192.7 169.4L190.0 174.6L186.9 179.2L183.3 183.3L179.2 186.9L174.6 190.0L169.4 192.7L163.6 195.0L156.9 196.8L149.1 198.2L139.8 199.2L127.7 199.8L100.0 200.0L72.3 199.8L60.2 199.2L50.9 198.2L43.1 196.8L36.4 195.0L30.6 192.7L25.4 190.0L20.8 186.9L16.7 183.3L13.1 179.2L10.0 174.6L7.3 169.4L5.0 163.6L3.2 156.9L1.8 149.1L0.8 139.8L0.2 127.7L0.0 100.0L0.2 72.3L0.8 60.2L1.8 50.9L3.2 43.1L5.0 36.4L7.3 30.6L10.0 25.4L13.1 20.8L16.7 16.7L20.8 13.1L25.4 10.0L30.6 7.3L36.4 5.0L43.1 3.2L50.9 1.8L60.2 0.8L72.3 0.2L100.0 0.0L127.7 0.2L139.8 0.8L149.1 1.8L156.9 3.2L163.6 5.0L169.4 7.3L174.6 10.0L179.2 13.1L183.3 16.7L186.9 20.8L190.0 25.4L192.7 30.6L195.0 36.4L196.8 43.1L198.2 50.9L199.2 60.2L199.8 72.3Z" fill="none" stroke="url(#v2bdr)" stroke-width="2"/></g></svg>'
       + '<div class="v2-aro cero" role="img" aria-label="Material visto">'
       + '<i class="v2-aro-riel"></i><i class="v2-aro-arco"></i><span class="v2-aro-inicio"></span><span class="v2-aro-punta"></span>'
-      + '<div class="v2-aro-dentro"><div class="v2-kb">' + KB_TRES + '</div><b>' + (p === null ? '–' : p + ' %') + '</b></div>'
+      + '<div class="v2-aro-dentro"><div class="v2-kb">' + KB_TRES + '</div><b>' + textoVisto() + '</b></div>'
       + '</div></div><span>Material visto</span></div>';
   }
   function llenarAros(){
     var p = pctVisto();
     document.querySelectorAll('.v2-cab-aro').forEach(function(a){
       var c = a.querySelector('.v2-aro'), b = a.querySelector('b');
-      if (b) b.textContent = p === null ? '–' : p + ' %';
+      if (b) b.textContent = textoVisto();
       if (!c) return;
       c.classList.toggle('cero', !p);
       c.classList.toggle('lleno', p >= 100);
@@ -17038,16 +17070,16 @@ document.addEventListener('keydown', function(e){
     var partes = ((datos && datos.bloques) || []).map(function(b){
       var n = Number(b.vistas) || 0, t = Number(b.total) || 0;
       return '<div class="v2-hoja-parte"><span class="v">' + n + ' de ' + t + '</span><b>' + txt(b.titulo) + '</b>'
-        + '<small>' + (t && n >= t ? 'Todo visto.' : n ? 'Lo que ya abriste de este bloque.' : 'Todavía sin abrir.') + '</small></div>';
+        + '<small>' + (b.cuenta === false ? 'Para profundizar: no entra en el número. ' : '') + (t && n >= t ? 'Todo visto.' : n ? 'Lo que ya abriste de este bloque.' : 'Todavía sin abrir.') + '</small></div>';
     }).join('');
     var velo = document.createElement('div');
     velo.className = 'v2-hoja-velo'; velo.setAttribute('data-explicacion-aro', '');
     velo.innerHTML = '<div class="v2-hoja" role="dialog" aria-label="Tu aprendizaje"><div class="v2-hoja-asa"></div>'
       + '<div class="v2-hoja-t"><span>Tu aprendizaje</span><button type="button" class="v2-hoja-x" aria-label="Cerrar">✕</button></div>'
-      + '<div><span class="v2-hoja-grande">' + (p === null ? '–' : p + ' %') + '</span><span class="v2-hoja-que">'
+      + '<div><span class="v2-hoja-grande">' + textoVisto() + '</span><span class="v2-hoja-que">'
       + (datos && datos.total ? 'del material visto: ' + (Number(datos.vistas) || 0) + ' de ' + datos.total + ' piezas' : 'del material visto') + '</span></div>'
       + partes
-      + '<div class="v2-hoja-nota">Cuenta las cápsulas, los capítulos de la guía y los videos que ya abriste, de todo el programa (no de la semana). Es el mismo número que ves en el Dash de tu app.</div></div>';
+      + '<div class="v2-hoja-nota">Cuenta lo esencial de todo el programa (no de la semana): las cápsulas y «Sobre el programa». La guía y los videos son para profundizar y no entran en el número.</div></div>';
     var esc = function(e){ if (e.key === 'Escape') cerrar(); };
     var cerrar = function(){ velo.remove(); document.removeEventListener('keydown', esc); };
     velo.addEventListener('click', function(e){ if (e.target === velo || (e.target.closest && e.target.closest('.v2-hoja-x'))) cerrar(); });
@@ -17188,6 +17220,25 @@ document.addEventListener('keydown', function(e){
     try { window.scrollTo(0, 0); } catch(e){}
   }
   window.v2ArmarIndiceGuia = armarIndiceGuia;
+  // Abre la guía directo en el capítulo que contiene ese título (capítulo o
+  // sección, p. ej. «21-macronutrientes») y baja hasta él. Devuelve false si
+  // la guía todavía no está cargada.
+  window.v2AbrirEnGuia = function(slug){
+    var g = document.getElementById('s-guia-alimentacion');
+    var el = document.getElementById(slug);
+    if (!g || !el) return false;
+    armarIndiceGuia();
+    var secs = [].slice.call(g.querySelectorAll('.ga-section[data-level="1"]'));
+    var i = secs.findIndex(function(sec){ return sec === el || sec.contains(el); });
+    if (i < 0) { var hs = secs.map(function(sec){ return sec.querySelector('.ga-h1'); }); i = hs.findIndex(function(h){ return h && h.id === slug; }); }
+    if (i < 0) return false;
+    var btn = g.querySelector('.v2-indice .v2-cap[data-i="' + i + '"]');
+    if (btn) btn.click();
+    if (!el.classList.contains('ga-h1')) setTimeout(function(){
+      try { var top = el.getBoundingClientRect().top + (window.scrollY || 0) - 110; window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } catch(e){}
+    }, 250);
+    return true;
+  };
   var goPrevio = window.go;
   window.go = function(id){
     // La portada y el onboarding viejos no existen en la visual nueva: Lecturas.
@@ -17571,6 +17622,13 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
 .v2-lec .v3 .regla { margin-top:22px; }
 .v2-lec .v3 .sigue { margin-top:14px; background:#fff; border-radius:20px; padding:16px; }
 .v2-lec .v3 .sigue .k { color:#B5561A; margin-bottom:8px; }
+/* «Para profundizar»: la guía, opcional. Más discreta que «Sigue con». */
+.v2-lec .aguia { display:block; width:100%; text-align:left; font:inherit; color:#1D1D1F; cursor:pointer; margin-top:14px; background:transparent; border:1.5px solid #E3DDD2; border-radius:20px; padding:14px 16px; }
+.v2-lec .aguia .k { color:#2E6B3E; margin-bottom:6px; }
+.v2-lec .aguia .fila { display:flex; align-items:center; gap:12px; }
+.v2-lec .aguia .fila > span { flex:1; min-width:0; } .v2-lec .aguia b { display:block; font-size:16px; font-weight:800; line-height:1.25; }
+.v2-lec .aguia .fila > span > span { display:block; font-size:13.5px; color:#6E6E73; margin-top:2px; }
+.v2-lec .aguia .chev { width:9px; height:9px; border-right:2px solid #A1A1A6; border-top:2px solid #A1A1A6; transform:rotate(45deg); flex:none; margin-right:4px; }
 .v2-lec .cat { font-size:14px; font-weight:700; color:var(--tinta); margin-top:8px; }
 .v2-lec h1 { font-size:32px; font-weight:800; letter-spacing:-.025em; line-height:1.06; margin:4px 0 6px; }
 .v2-lec .meta { font-size:14px; color:#6E6E73; }
@@ -18038,6 +18096,18 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   var APL_KEY = 'em_cap_aplica';
   function aplicaDe(id){ try { var m = JSON.parse(localStorage.getItem(APL_KEY) || '{}') || {}; return m[id] || { hoy: false, l: [] }; } catch (e) { return { hoy: false, l: [] }; } }
   function aplicaGuardar(id, v){ try { var m = JSON.parse(localStorage.getItem(APL_KEY) || '{}') || {}; m[id] = v; localStorage.setItem(APL_KEY, JSON.stringify(m)); } catch (e) {} }
+  // Qué parte de la guía amplía cada cápsula: [id del título, cómo se llama].
+  var GUIA_DE = {
+    'nut-07-cada-macro': ['21-macronutrientes', 'Capítulo 2.1 · Macronutrientes'],
+    'nut-08-grasa-y-musculo': ['12-el-marco-que-explica-tus-resultados-fisicos', 'Capítulo 1.2 · El marco que explica tus resultados físicos'],
+    'nut-09-comer-sin-pesar': ['32-niveles-de-gestion-alimentaria', 'Capítulo 3.2 · Niveles de gestión alimentaria'],
+    'nut-16-peso-sube-baja': ['11-como-tu-cuerpo-usa-los-alimentos', 'Capítulo 1.1 · Cómo tu cuerpo usa los alimentos'],
+    'nut-22-comer-fuera': ['43-comer-fuera-viajes-y-contextos-sociales', 'Capítulo 4.3 · Comer fuera, viajes y contextos sociales'],
+    'nut-23-hambre-saciedad': ['31-que-significa-comer-balanceado', 'Capítulo 3.1 · Qué significa comer balanceado'],
+    'nut-24-agua-y-sal': ['23-hidratacion', 'Capítulo 2.3 · Hidratación'],
+    'bie-10-dormir-mejor': ['52-estrategias-practicas-para-mejorar-tu-descanso', 'Capítulo 5.2 · Estrategias prácticas para mejorar tu descanso'],
+    'bie-27-semana-mala': ['41-el-sistema-antes-que-la-perfeccion', 'Capítulo 4.1 · El sistema antes que la perfección']
+  };
   function lectura(c){
     lecId = c.id;
     var h = H[c.id], x = X[c.id] || {}, t = tema(c), P = h.pantallas, i0 = 0;
@@ -18094,6 +18164,10 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
         + (ya ? '<p class="enviado">Le respondiste: «' + esc(ya) + '»</p>' : '<textarea rows="3" maxlength="600" placeholder="Escribe tu respuesta…"></textarea><button type="button" class="enviar">Enviar a mi coach</button><p class="estado" hidden></p>') + '</div>';
     }
     if (regla) out += '<div class="regla" data-fin>' + esc(regla.regla[0]) + '<span>' + esc(regla.regla[1]) + '</span></div>';
+    // Para profundizar: el capítulo de la guía que amplía esta cápsula.
+    // Opcional: la cápsula es el mínimo; la guía, para quien quiere más.
+    var gd = GUIA_DE[c.id];
+    if (gd) out += '<button type="button" class="aguia" data-guia="' + esc(gd[0]) + '"><div class="k">Para profundizar · opcional</div><span class="fila"><span><b>' + esc(gd[1]) + '</b><span>Guía de alimentación</span></span><i class="chev"></i></span></button>';
     var sig = x.sigue && CAPSULAS.find(function(y){ return y.id === x.sigue; });
     if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(sig.id) : sig.id) + '.jpg?v=20261202b" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ' · ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
     if (regla && regla.fuente) out += '<div class="fuente">Fuentes: ' + esc(regla.fuente) + '</div>';
@@ -18193,6 +18267,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
         })
         .catch(function(){ pr.disabled = false; pr.textContent = 'Enviar a mi coach'; est.hidden = false; est.textContent = 'Sin conexión. Inténtalo de nuevo en un momento.'; });
     });
+    var ag = caja.querySelector('[data-guia]');
+    if (ag) ag.addEventListener('click', function(){ var slug = ag.getAttribute('data-guia'); cerrar(); guiaIrA(slug); });
     var sg = caja.querySelector('[data-sigue]');
     if (sg) sg.addEventListener('click', function(){ var k = CAPSULAS.findIndex(function(y){ return y.id === sg.getAttribute('data-sigue'); }); if (k >= 0) window.capOpen(k); });
   }

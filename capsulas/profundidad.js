@@ -108,10 +108,6 @@ window.CAPSULAS_PROFUNDIDAD = {
   'nut-08-grasa-y-musculo': {
     logro: ['Saber cuál de las tres direcciones te toca ahora.', 'Medir si funciona sin que la báscula te engañe.'],
     tesuena: { cita: '«Bajo un kilo, subo un kilo… la báscula me tiene loco.»', p: 'El peso de un día sube y baja con el agua, la sal y la comida del día anterior. La tendencia es la que habla.' },
-    tuyo: {
-      2: { f: [0.005, 0.01], u: 'kg por semana: tu ritmo sano de bajada', dec: 1 },
-      3: { f: [0.0025, 0.005], u: 'kg por semana: tu ritmo sano de subida', dec: 2 },
-    },
     criterio: '**Si estás empezando o vuelves después de una pausa,** la recomposición funciona muy bien: ganas músculo y pierdes grasa a la vez. **Si llevas años entrenando y ya estás delgado,** suele rendir más alternar fases de superávit y de déficit.',
     mito: { cree: 'Para perder grasa hay que comer lo menos posible.', real: 'Un déficit muy agresivo hace que una parte grande de lo que bajas salga de músculo, y tu rendimiento cae.' },
     hoy: { t: 'Pésate mañana en ayunas, después de ir al baño.', p: 'Hazlo tres o más días a la semana y compara el promedio de cada semana, no los días sueltos.' },
