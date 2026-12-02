@@ -17683,6 +17683,21 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
 .v2-lec .seg-pie span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; } .v2-lec .seg-pie span:first-child { text-align:left; }
 .v2-lec .regla { background:#1D1D1F; color:#fff; border-radius:20px; padding:20px 18px; margin-top:12px; font-size:20px; font-weight:800; line-height:1.26; letter-spacing:-.01em; }
 .v2-lec .regla span { display:block; color:#F2C94C; }
+/* BOTÓN O TEXTO, SIN DUDA (cápsulas). Lo que se toca: fondo blanco, borde,
+   sombra corta y una señal (flecha ›, círculo para elegir) o el botón negro
+   de «Marcar como leída», que es el único negro. Lo que se lee: plano, sin
+   sombra, sin borde y sin etiquetas en pastilla (una pastilla parece botón). */
+.v2-lec .v3 .regla { background:#FFF3CC; color:#1F1F1F; box-shadow:none; }
+.v2-lec .v3 .regla span { color:#8A6400; }
+.v2-lec .v3 .crit3 { background:#EFEBE3; color:#1F1F1F; }
+.v2-lec .v3 .crit3 .k { color:#6E6E73; } .v2-lec .v3 .crit3 p { color:#3A3A3C; } .v2-lec .v3 .crit3 b { color:#1F1F1F; }
+.v2-lec .v3 .mito3 span { background:transparent; padding:0; border-radius:0; color:#8A8A8E; }
+.v2-lec .v3 .mito3 .real { background:#E4F1E7; }
+.v2-lec .v3 .mito3 .real span { background:transparent; color:#2E6B3E; }
+.v2-lec .v3 .tucaso { box-shadow:none; }
+.v2-lec .v3 .tucaso .k { background:transparent; padding:0; border-radius:0; color:#24579F; }
+.v2-lec .v3 .resumen30, .v2-lec .v3 .caso[data-caso="1"], .v2-lec .v3 .caso[data-caso="2"] { box-shadow:none; }
+.v2-lec .v3 .sigue, .v2-lec .v3 .aguia { background:#fff; border:1.5px solid #DDD6CA; box-shadow:0 2px 6px rgba(20,20,30,.06); }
 .v2-lec .fuente { font-size:12.5px; color:#8E8E93; margin-top:12px; line-height:1.4; }
 .v2-lec .botones { display:flex; gap:10px; margin-top:16px; }
 .v2-lec .botones button { flex:1; height:50px; border-radius:16px; border:0; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
