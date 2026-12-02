@@ -90,16 +90,13 @@ window.CAPSULAS_PROFUNDIDAD = {
   },
 
   'nut-07-cada-macro': {
-    logro: ['Calcular cuánta proteína, grasa y carbohidrato necesitas tú.', 'Armar un día de comida que los cumpla.'],
+    logro: ['Entender de dónde sale tu meta de proteína, grasa y carbohidrato.', 'Saber qué alimentos te acercan de verdad a tu proteína.'],
     tesuena: { cita: '«Como bien y entreno, pero mi cuerpo no cambia.»', p: 'Casi nunca es cuánto comes. Es de qué está hecho lo que comes.' },
     comp: [{ t: 'Calorías', v: 'cuánto pesas: sube o baja' }, { t: 'Macros', v: 'de qué: músculo o grasa', fuerte: true }],
     compPie: 'Dos personas pueden comer las mismas calorías y terminar con cuerpos distintos. La diferencia está en los macros.',
-    tuyo: {
-      1: { f: [1.6, 2.2], u: 'g de proteína al día' },
-      2: { f: [0.5, 0.8], u: 'g de grasa al día' },
-      3: { f: [3, 5], u: 'g de carbohidrato al día' },
-    },
-    comida: { en: 1, t: 'Cómo se ve en tu plato', items: [{ t: 'Pechuga · 150 g', d: '45 g de proteína' }, { t: '3 huevos', d: '18 g' }, { t: 'Yogur griego · 170 g', d: '17 g' }, { t: 'Atún · 1 lata', d: '26 g' }], pie: 'Suman 106 g. Si tu número es más alto, falta una porción más.' },
+    // Sin calculadora: tu meta ya la fijó tu coach en tu app. Aquí se
+    // explica cómo sale (peso × gramos por kilo) y qué alimentos la cumplen.
+    comida: { en: 1, t: 'Cómo se calcula y cómo se ve en tu plato', items: [{ t: 'Cómo sale el número', d: 'tu peso × 1,6 a 2,2. Con 70 kg: de 112 a 154 g al día' }, { t: 'Pechuga · 150 g', d: '45 g de proteína' }, { t: '3 huevos', d: '18 g' }, { t: 'Yogur griego · 170 g', d: '17 g' }, { t: 'Atún · 1 lata', d: '26 g' }], pie: 'Esas cuatro porciones suman 106 g de proteína efectiva. Tu meta exacta ya la tienes en tu app: la fijó tu coach.' },
     criterio: '**Ve al tope del rango** si estás bajando grasa, entrenas mucho o tienes más de 50 años. **¿Más de 2,2 g por kilo?** No hace daño, pero le quita espacio al resto de tu comida.',
     mito: { cree: 'Más proteína, más músculo.', real: 'Pasado tu rango, lo que construye músculo es el entrenamiento, no más proteína.' },
     hoy: { t: 'Mira tu desayuno: ¿tiene 25 a 30 g de proteína?', p: 'Si no llega, súmale una porción: huevos, yogur griego o atún.' },

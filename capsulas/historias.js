@@ -214,6 +214,20 @@ window.CAPSULAS_HISTORIAS = {
         p: 'Forma las membranas de tus células, es la materia prima de las hormonas esteroideas y permite absorber las vitaminas A, D, E y K. Por eso no se recorta a cero para ganar margen calórico.' },
       { k: 'Carbohidrato · el combustible del trabajo duro', ico: 'llama', n: '3 a 5 g', nl: 'por kilo con entrenamiento moderado · 5 a 8 con mucho volumen',
         p: 'Se almacena como glucógeno y sostiene el esfuerzo intenso; tu cerebro además consume glucosa todo el día. Es el macro que más nota tu rendimiento. Y con él viene la fibra: 25 a 38 g diarios.' },
+      { k: 'Calorías · lo que aporta cada gramo', pasos: [
+        { t: 'Proteína · 4 kcal por gramo', d: '30 g de proteína son 120 kcal' },
+        { t: 'Carbohidrato · 4 kcal por gramo', d: '50 g de carbohidrato son 200 kcal' },
+        { t: 'Grasa · 9 kcal por gramo', d: 'más del doble: 20 g de grasa son 180 kcal' },
+        { t: 'Alcohol · 7 kcal por gramo', d: 'no es un macro: aporta calorías y ningún nutriente' } ],
+        p: 'Por eso una cucharada de aceite (unos 14 g de grasa, 126 kcal) cuenta casi lo mismo que un plato pequeño de arroz. Tus calorías del día son la suma de los gramos de cada macro por sus calorías.' },
+      { k: 'Ningún alimento es 100 % un macro', pasos: [
+        { t: 'Pechuga de pollo cocida · 100 g', d: '31 g de proteína · 4 g de grasa · 0 g de carbohidrato' },
+        { t: 'Huevo · 1 grande', d: '6 g de proteína · 5 g de grasa · casi nada de carbohidrato' },
+        { t: 'Frijoles o lentejas cocidos · 100 g', d: '9 g de proteína · 20 a 23 g de carbohidrato' },
+        { t: 'Aguacate · 100 g', d: '15 g de grasa · 9 g de carbohidrato (7 de fibra) · 2 g de proteína' } ],
+        p: 'Decimos que el pollo es «proteína» o el aguacate «grasa» por su macro principal, pero casi todo trae de los tres. Por eso tu app suma los tres macros de cada alimento que registras.' },
+      { k: 'Proteína efectiva · la que de verdad te acerca a tu meta', ico: 'cuadros',
+        p: 'Es la que viene de alimentos donde la proteína es el macro principal y de buena calidad: carnes, pollo, pescado, huevo, lácteos como el yogur griego o el queso cottage, y la proteína en polvo. El arroz, el pan, la pasta o la avena también traen algo de proteína, pero poca por porción y de menor calidad: suma en tu registro, pero no cuentes con ella para llegar a tu meta. Arma cada comida alrededor de una porción de proteína efectiva.' },
       { k: 'El orden en que se fijan', pasos: [
         { ico: 'cuadros', t: 'Primero, la proteína', d: 'se protege incluso cuando bajan las calorías' },
         { ico: 'gota', t: 'Después, la grasa', d: 'en su mínimo' },
