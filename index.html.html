@@ -10310,6 +10310,19 @@ html.em-v2 .v2-abierto .v2-cap-nav.abajo { margin:22px 0 8px; }
 .v2-cap-nav .volver { flex:none; padding:0 16px; background:#FFFFFF; color:#1F1F1F; box-shadow:0 1px 2px rgba(40,40,30,0.04), 0 6px 16px rgba(60,60,40,0.06); }
 .v2-cap-nav .sig { background:#1F1F1F; color:#FFFFFF; }
 html.em-v2 #s-guia-alimentacion.v2-leyendo .ga-section.v2-abierto { padding-top:calc(64px + env(safe-area-inset-top, 0px)); }
+/* LECTURA MÁS AMABLE (capítulo abierto): letra más grande y más oscura, más
+   aire entre líneas y párrafos, títulos con jerarquía clara y la sección
+   numerada en naranja. Pensado para leer de corrido en el teléfono. */
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-h1 { font-size:28px !important; font-weight:800 !important; line-height:1.15 !important; letter-spacing:-0.025em !important; color:#1F1F1F !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-h2 { font-size:22px !important; font-weight:800 !important; line-height:1.25 !important; margin:34px 0 12px !important; color:#C95F17 !important; letter-spacing:-0.015em !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-h3 { font-size:18.5px !important; font-weight:800 !important; line-height:1.3 !important; margin:26px 0 8px !important; color:#1F1F1F !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-p, html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-list > li { font-size:17.5px !important; line-height:1.68 !important; color:#2A2A2A !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-p { margin:0 0 18px !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-p strong, html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-list strong { color:#1F1F1F !important; font-weight:750 !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-list { margin:0 0 18px !important; padding-left:22px !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-list > li { margin:0 0 8px !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-abierto .ga-list > li::marker { color:#EE8434; }
+html.em-v2 #s-guia-alimentacion.v2-guia .v2-indice .v2-busca-fila { margin:4px 0 4px; }
 /* Videos: una fila por episodio */
 html.em-v2 #s-capsulas .pod-cat { margin:26px 2px 10px !important; font-size:20px !important; font-weight:800 !important; letter-spacing:-0.02em !important; text-transform:none !important; color:#1F1F1F !important; }
 html.em-v2 #s-capsulas .pod-cat::after { display:none !important; }
@@ -17234,22 +17247,43 @@ document.addEventListener('keydown', function(e){
         + '<span class="v2-cap-txt"><b>' + escH(titulo) + '</b><span>' + escH(t ? t.textContent : '') + (leido ? ' · leído' : '') + '</span></span>'
         + '<span class="v2-cap-arr" aria-hidden="true">›</span></button>';
     };
+    // Buscador + filtros (como Cápsulas y Videos): por palabra en el título o
+    // en el texto del capítulo, por parte (Capítulos, Bonus…) y por estado.
+    var llanoG = function(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+    var qG = llanoG(window._gaBusca || '').trim(), grupoSel = window._gaGrupo || '', estSel = window._gaEst || '';
+    var pasa = function(s){
+      var leido = !!s.querySelector('.ga-mark-read.read');
+      if (estSel === 'sinleer' && leido) return false;
+      if (estSel === 'leidos' && !leido) return false;
+      return !qG || llanoG(s.textContent).indexOf(qG) !== -1;
+    };
+    var nFil = (grupoSel ? 1 : 0) + (estSel ? 1 : 0);
+    var buscaHTML = '<div class="v2-busca-fila"><label class="v2-cap-busca v2-ga-busca"><svg width="17" height="17" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M229.66 218.34l-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72Z"/></svg>'
+      + '<input type="text" inputmode="search" placeholder="Buscar en la guía" aria-label="Buscar en la guía" enterkeyhint="search" value="' + escH(window._gaBusca || '') + '" oninput="window._gaBusca=this.value;window.gaRehacerIndice(true);">'
+      + (qG ? '<button type="button" aria-label="Borrar búsqueda" onclick="window._gaBusca=\'\';window.gaRehacerIndice();">✕</button>' : '') + '</label>'
+      + emBotonFiltros(nFil, 'window.gaFiltros()') + '</div>'
+      + emFiltroActivo([grupoSel, estSel === 'sinleer' ? 'Sin leer' : estSel === 'leidos' ? 'Leídos' : ''], "window._gaGrupo='';window._gaEst='';window.gaRehacerIndice();");
     if (agrupado) {
       // Grupos por cómo empieza el título: Introducción, Capítulos, Bonus y Cierre.
       var grupos = [['Introducción', []], ['Capítulos', []], ['Bonus', []], ['Cierre', []]];
+      var total = [0, 0, 0, 0];
       secs.forEach(function(s, i){
         var h = s.querySelector('.ga-h1'), txt = (h ? h.textContent : '').trim();
         var m = /^(Cap[ií]tulo|Bonus)\s*(\d+)\s*[—–-]\s*(.*)$/i.exec(txt);
-        if (m) { var k = /^bonus/i.test(m[1]) ? 2 : 1; grupos[k][1].push(fila(s, i, m[2], m[3])); }
-        else { var cierre = grupos[1][1].length || grupos[2][1].length; grupos[cierre ? 3 : 0][1].push(fila(s, i, grupos[cierre ? 3 : 0][1].length + 1, txt)); }
+        var k = m ? (/^bonus/i.test(m[1]) ? 2 : 1) : ((grupos[1][1].length || grupos[2][1].length || total[1] || total[2]) ? 3 : 0);
+        total[k]++;
+        if (grupoSel && grupos[k][0] !== grupoSel) return;
+        if (!pasa(s)) return;
+        grupos[k][1].push(fila(s, i, m ? m[2] : total[k], m ? m[3] : txt));
       });
       var leidos = function(k){ return (grupos[k][1].join('').match(/v2-cap leido/g) || []).length; };
-      ind.innerHTML = grupos.map(function(g, k){
+      var cuerpo = grupos.map(function(g, k){
         if (!g[1].length) return '';
-        return '<div class="v2-ind-grupo">' + g[0] + (k === 1 ? ' · ' + leidos(1) + ' de ' + g[1].length : '') + '</div><div class="v2-ind-tarjeta">' + g[1].join('') + '</div>';
+        return '<div class="v2-ind-grupo">' + g[0] + (k === 1 && !qG && !estSel ? ' · ' + leidos(1) + ' de ' + g[1].length : '') + '</div><div class="v2-ind-tarjeta">' + g[1].join('') + '</div>';
       }).join('');
-    } else ind.innerHTML = '<h2 class="v2-indice-t">Índice</h2><p class="v2-indice-s">Toca un capítulo para leerlo. Al terminar, márcalo como leído.</p>'
-      + secs.map(function(s, i){
+      ind.innerHTML = buscaHTML + (cuerpo || '<div class="v2-cap-nada">' + (qG ? 'Nada con «' + escH((window._gaBusca || '').trim()) + '».' : 'No hay capítulos con ese filtro.') + '</div>');
+    } else ind.innerHTML = buscaHTML + '<h2 class="v2-indice-t">Índice</h2><p class="v2-indice-s">Toca un capítulo para leerlo. Al terminar, márcalo como leído.</p>'
+      + secs.filter(pasa).map(function(s){ var i = secs.indexOf(s);
         var h = s.querySelector('.ga-h1'), t = s.querySelector('.ga-h1-time'), leido = !!s.querySelector('.ga-mark-read.read');
         return '<button type="button" class="v2-cap' + (leido ? ' leido' : '') + '" data-i="' + i + '">'
           + '<span class="v2-cap-n">' + (leido ? '✓' : (i + 1)) + '</span>'
@@ -17284,6 +17318,20 @@ document.addEventListener('keydown', function(e){
     try { window.scrollTo(0, 0); } catch(e){}
   }
   window.v2ArmarIndiceGuia = armarIndiceGuia;
+  // Rehace el índice al buscar o filtrar (sin perder el foco del buscador).
+  window.gaRehacerIndice = function(foco){
+    var g = document.getElementById('s-guia-alimentacion'); if (!g) return;
+    var viejo = g.querySelector('.v2-indice'); if (viejo) viejo.remove();
+    g.classList.remove('v2-leyendo');
+    armarIndiceGuia();
+    if (foco) { var i = g.querySelector('.v2-ga-busca input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  };
+  window.gaFiltros = function(){
+    emHojaFiltros('Filtrar la guía', [
+      { t: 'Parte', clave: '_gaGrupo', ops: [['', 'Todas'], ['Introducción', 'Introducción'], ['Capítulos', 'Capítulos'], ['Bonus', 'Bonus'], ['Cierre', 'Cierre']] },
+      { t: 'Estado', clave: '_gaEst', ops: [['', 'Todos'], ['sinleer', 'Sin leer'], ['leidos', 'Leídos']] }
+    ], function(){ window.gaRehacerIndice(); });
+  };
   // Abre la guía directo en el capítulo que contiene ese título (capítulo o
   // sección, p. ej. «21-macronutrientes») y baja hasta él. Devuelve false si
   // la guía todavía no está cargada.
@@ -18483,7 +18531,8 @@ html.em-v2 .v2-pod-item .s { display:block; font-size:13px; color:#8E8E93; margi
    y los títulos de tarjeta en 700 (antes 750–800). */
 html.em-v2 .v2-cab-h, html.em-v2 .v2-cab.curva .v2-cab-h, html.em-v2 .v2-cab.curva.con-aro .v2-cab-h { font-size:clamp(20px, 5.5vw, 24px) !important; font-weight:800 !important; letter-spacing:-0.03em !important; line-height:1.08 !important; }
 html.em-v2 .v2-cab-et { font-size:12px; font-weight:700; letter-spacing:0.01em; color:#6B6B6B; text-transform:none; }
-html.em-v2 .v2-cap-sec, html.em-v2 .v2-pod-sec { font-size:22px !important; font-weight:700 !important; letter-spacing:-0.02em !important; }
+html.em-v2 .v2-cap-sec, html.em-v2 .v2-pod-sec { font-size:22px !important; font-weight:800 !important; letter-spacing:-0.02em !important; color:#C95F17 !important; }
+html.em-v2 .v2-cap-sec span, html.em-v2 .v2-pod-sec span { color:#B8A99A !important; font-weight:700 !important; }
 html.em-v2 .screen .t, html.em-v2 .screen [class*="v2-pod"] b, html.em-v2 .screen [class*="v2-pod"] h3 { font-weight:700 !important; }
 </style>
 <script>
@@ -18596,6 +18645,10 @@ html.em-v2 .screen .t, html.em-v2 .screen [class*="v2-pod"] b, html.em-v2 .scree
   if (!('MutationObserver' in window)) return;
   var NUM = /^[\d\s.,/%:+\-–·]+$/;
   function uno(el) {
+    // Apagado: la app subió los títulos a 700 el 10 nov (titulosDelgados.js)
+    // y este ajuste viejo los dejaba en 600 en el centro: Aprendizaje se veía
+    // más delgado que Comida y Entreno. Manda el script de abajo (el mismo de la app).
+    return;
     if (!document.documentElement.classList.contains('em-prueba')) return;
     if (el.style.getPropertyPriority('font-weight') === 'important' && el.style.getPropertyValue('font-weight') === '600') return;
     var t = false; for (var i = 0; i < el.childNodes.length; i++) { var n = el.childNodes[i]; if (n.nodeType === 3 && n.textContent.trim().length > 1) { t = true; break; } }
