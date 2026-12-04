@@ -17178,6 +17178,56 @@ document.addEventListener('keydown', function(e){
   }
   // Dentro de la app, la cabecera dice qué es cada pantalla y si es
   // obligatoria u opcional: Cápsulas = lo esencial; Guía = para profundizar.
+  // ── Atajos bajo el título: avisos (la campanita de la app), escribirle
+  // al coach y el tamaño de la letra. Los dos primeros los abre la app
+  // (el centro vive en un iframe): se le pide con em-atajo.
+  function emAtajos(){
+    var fila = document.createElement('div'); fila.className = 'v2-cab-atajos-fila';
+    var w = document.createElement('div'); fila.appendChild(w);
+    w.className = 'v2-cab-atajos'; w.setAttribute('data-atajos-aprende', '');
+    w.innerHTML = '<button type="button" data-atajo="avisos" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>' + (emAvisosN ? '<i>' + emAvisosN + '</i>' : '') + '</button>'
+      + '<button type="button" data-atajo="coach" aria-label="Escribirle al coach" style="color:#25A35A"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.8-1.2-2.2-2.2l.9-1-1-2z"/></svg></button>'
+      + '<button type="button" data-atajo="letra" aria-label="Tamaño de la letra"><span class="aa">A<small>A</small></span></button>';
+    w.addEventListener('click', function(e){
+      var b = e.target.closest('[data-atajo]'); if (!b) return;
+      var que = b.getAttribute('data-atajo');
+      if (que === 'letra') return emHojaLetra();
+      try { window.parent.postMessage({ tipo: 'em-atajo', que: que }, '*'); } catch (err) {}
+    });
+    return fila;
+  }
+  var EM_LETRAS = [['normal', 'Normal', 15], ['grande', 'Grande', 17], ['muy', 'Muy grande', 19]];
+  function emLetraActual(){ try { return localStorage.getItem('em:letra') || 'normal'; } catch (e) { return 'normal'; } }
+  function emPonerLetra(k){
+    if (k === 'normal') document.documentElement.removeAttribute('data-letra'); else document.documentElement.setAttribute('data-letra', k);
+    try { localStorage.setItem('em:letra', k); } catch (e) {}
+  }
+  emPonerLetra(emLetraActual());
+  function emHojaLetra(){
+    var v = document.createElement('div'); v.className = 'em-letra-velo'; v.setAttribute('data-hoja-letra', '');
+    var pintar = function(){
+      var k = emLetraActual(), t = (EM_LETRAS.find(function(x){ return x[0] === k; }) || EM_LETRAS[0])[2];
+      v.innerHTML = '<div class="em-letra-hoja" role="dialog" aria-label="Tamaño de la letra"><div class="g"></div><h3>Tamaño de la letra</h3>'
+        + '<p>Para leer más cómodo la guía de alimentación y las cápsulas. Las láminas de las cápsulas también se agrandan con dos dedos.</p>'
+        + '<div class="em-letra-ops">' + EM_LETRAS.map(function(x){ return '<button type="button" data-letra-op="' + x[0] + '" aria-pressed="' + (x[0] === k) + '"><b style="font-size:' + (x[2] + 3) + 'px">Aa</b><span>' + x[1] + '</span></button>'; }).join('') + '</div>'
+        + '<div class="em-letra-muestra" style="font-size:' + t + 'px">La proteína en cada comida te ayuda a sostener el músculo y a llegar con menos hambre a la noche.</div>'
+        + '<button type="button" class="em-letra-listo" data-letra-listo>Listo</button></div>';
+    };
+    pintar();
+    v.addEventListener('click', function(e){
+      var op = e.target.closest('[data-letra-op]');
+      if (op) { emPonerLetra(op.getAttribute('data-letra-op')); pintar(); return; }
+      if (e.target === v || e.target.closest('[data-letra-listo]')) v.remove();
+    });
+    document.body.appendChild(v);
+  }
+  // Cuántos avisos sin leer tiene (lo manda la app): el número en la campanita.
+  var emAvisosN = 0;
+  window.addEventListener('message', function(ev){
+    var m = ev && ev.data; if (!m || m.tipo !== 'em-avisos') return;
+    emAvisosN = Number(m.n) || 0;
+    document.querySelectorAll('[data-atajo="avisos"]').forEach(function(b){ var i = b.querySelector('i'); if (emAvisosN) { if (!i) { i = document.createElement('i'); b.appendChild(i); } i.textContent = emAvisosN; } else if (i) i.remove(); });
+  });
   function ajustarCab(d, idPantalla){
     if (!d || !document.documentElement.classList.contains('em-en-app')) return;
     // La cabecera de Videos vive en la misma pantalla que Cápsulas: no se toca.
@@ -17190,6 +17240,7 @@ document.addEventListener('keydown', function(e){
     var tag = d.querySelector('.v2-cab-tag');
     if (!tag && h) { tag = document.createElement('span'); h.insertAdjacentElement('afterend', tag); }
     if (tag) { tag.className = 'v2-cab-tag ' + (guia ? 'sug' : 'ind'); tag.setAttribute('data-tag', guia ? 'sugerido' : 'indispensable'); tag.textContent = guia ? 'Sugerido' : 'Indispensable'; }
+    if (tag && !d.querySelector('.v2-cab-atajos-fila')) tag.insertAdjacentElement('afterend', emAtajos());
     if (il) il.style.display = guia ? 'none' : '';
     var pie = d.querySelector('.v2-cab-pie'); if (pie) pie.style.display = guia ? 'none' : '';
     if (cab) cab.classList.toggle('con-aro', !guia);
@@ -17427,6 +17478,37 @@ html.em-v2 .v2-busca-fila { display:flex; align-items:center; gap:10px; margin:1
 html.em-v2 .v2-cab-tag { display:inline-block; align-self:flex-start; width:auto !important; max-width:max-content; margin:8px 0 0; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:800; letter-spacing:.01em; line-height:1.2; }
 html.em-v2 .v2-cab-tag.ind { background:#FDE3CC; color:#A94F12; }
 html.em-v2 .v2-cab-tag.sug { background:#F3EEE6; color:#C95F17; }
+/* Atajos bajo el título (como en las demás secciones de la app): avisos,
+   escribirle al coach y el tamaño de la letra. */
+html.em-v2 .v2-cab-atajos { display:inline-flex; align-self:flex-start; gap:4px; margin:12px 0 0; padding:5px; border-radius:999px;
+  background:rgba(255,255,255,.62); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 4px 14px rgba(60,40,20,.10), inset 0 0 0 1px rgba(255,255,255,.7); }
+html.em-v2 .v2-cab-atajos button, html.em-v2 .v2-cab-atajos a { position:relative; width:40px; height:40px; border-radius:999px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:#C95F17; padding:0; text-decoration:none; }
+html.em-v2 .v2-cab-atajos button:active, html.em-v2 .v2-cab-atajos a:active { background:rgba(201,95,23,.10); }
+html.em-v2 .v2-cab-atajos .aa { font-family:inherit; font-size:17px; font-weight:800; line-height:1; letter-spacing:-.02em; text-transform:none; font-variant:normal; }
+html.em-v2 .v2-cab-atajos-fila { display:block; width:100%; flex-basis:100%; }
+/* Dentro de la app, sin la línea «Cápsulas leídas»: el aro ya lo dice (igual que en las otras secciones). */
+html.em-en-app .v2-cab-pie { display:none !important; }
+html.em-v2 .v2-cab-atajos .aa small { font-size:12px; text-transform:none; }
+html.em-v2 .v2-cab-atajos i { position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 4px; border-radius:99px; background:#D93025; color:#fff; font:800 10px/16px inherit; font-style:normal; text-align:center; }
+/* La hoja del tamaño de la letra */
+.em-letra-velo { position:fixed; inset:0; z-index:9000; background:rgba(31,31,31,.38); display:flex; align-items:flex-end; justify-content:center; }
+.em-letra-hoja { width:100%; max-width:560px; background:#F3F1EB; border-radius:26px 26px 0 0; padding:14px 20px calc(112px + env(safe-area-inset-bottom,0px)); box-sizing:border-box; font-family:inherit; color:#1F1F1F; }
+.em-letra-hoja .g { width:40px; height:5px; border-radius:9px; background:#D6D1C7; margin:0 auto 12px; }
+.em-letra-hoja h3 { margin:0; font-size:18px; font-weight:800; }
+.em-letra-hoja p { margin:4px 0 14px; font-size:14px; color:#6E6E73; line-height:1.4; }
+.em-letra-ops { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.em-letra-ops button { border:1.5px solid #DDD6CA; background:#fff; border-radius:16px; padding:12px 6px; font-family:inherit; cursor:pointer; color:#1F1F1F; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.em-letra-ops button[aria-pressed="true"] { border-color:#C95F17; box-shadow:inset 0 0 0 1px #C95F17; }
+.em-letra-ops b { font-weight:800; line-height:1; }
+.em-letra-ops span { font-size:12.5px; font-weight:700; color:#6E6E73; }
+.em-letra-muestra { margin-top:14px; background:#fff; border-radius:16px; padding:14px 16px; line-height:1.55; color:#333; }
+.em-letra-listo { margin-top:16px; width:100%; border:0; border-radius:999px; background:#1F1F1F; color:#fff; font-family:inherit; font-size:16px; font-weight:750; line-height:1; padding:15px; cursor:pointer; }
+/* El tamaño elegido: agranda la lectura de la guía y las descripciones de las cápsulas. */
+html[data-letra="grande"] #s-guia-alimentacion .ga-reader { zoom:1.12; }
+html[data-letra="muy"] #s-guia-alimentacion .ga-reader { zoom:1.25; }
+html[data-letra="grande"] #s-capsulas .cap-grid, html[data-letra="grande"] #s-capsulas [data-cap-lista] { zoom:1.08; }
+html[data-letra="muy"] #s-capsulas .cap-grid, html[data-letra="muy"] #s-capsulas [data-cap-lista] { zoom:1.16; }
 html.em-v2 .v2-cab-tag[hidden] { display:none; }
 /* Guía: una línea separa la cabecera del título de la guía, y la portada es
    corta para que los capítulos se vean desde el principio. */
