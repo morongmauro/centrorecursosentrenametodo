@@ -48,7 +48,7 @@
      nuevo  · true pinta la etiqueta "Nuevo" (desaparece al abrirla).
 
    El ORDEN de los bloques aquí ya no decide el orden en pantalla: el
-   centro agrupa siempre en Entrenamiento → Nutrición → Bienestar general.
+   centro agrupa siempre en Nutrición → Entrenamiento → Bienestar general.
    Dentro de cada categoría sí manda el orden en que estén escritos.
 
    Reglas de la imagen: vertical, 1024–1440 px de ancho, menos de 600 KB.
