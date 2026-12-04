@@ -17185,18 +17185,20 @@ document.addEventListener('keydown', function(e){
     var fila = document.createElement('div'); fila.className = 'v2-cab-atajos-fila';
     var w = document.createElement('div'); fila.appendChild(w);
     w.className = 'v2-cab-atajos'; w.setAttribute('data-atajos-aprende', '');
-    w.innerHTML = '<button type="button" data-atajo="avisos" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>' + (emAvisosN ? '<i>' + emAvisosN + '</i>' : '') + '</button>'
-      + '<button type="button" data-atajo="coach" aria-label="Escribirle al coach" style="color:#25A35A"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.8-1.2-2.2-2.2l.9-1-1-2z"/></svg></button>'
-      + '<button type="button" data-atajo="letra" aria-label="Tamaño de la letra"><span class="aa">A<small>A</small></span></button>';
+    // Los mismos íconos que la barrita de Dash y Alimentación (Phosphor, de línea),
+    // todos en el naranja de Aprendizaje.
+    w.innerHTML = '<button type="button" data-atajo="avisos" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></svg>' + (emAvisosN ? '<i>' + emAvisosN + '</i>' : '') + '</button>'
+      + '<button type="button" data-atajo="coach" aria-label="Escribirle al coach"><svg width="21" height="21" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></svg></button>'
+      + '<button type="button" data-atajo="ajustes" aria-label="Ajustes de lectura"><svg width="21" height="21" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg></button>';
     w.addEventListener('click', function(e){
       var b = e.target.closest('[data-atajo]'); if (!b) return;
       var que = b.getAttribute('data-atajo');
-      if (que === 'letra') return emHojaLetra();
+      if (que === 'ajustes') return emHojaLetra();
       try { window.parent.postMessage({ tipo: 'em-atajo', que: que }, '*'); } catch (err) {}
     });
     return fila;
   }
-  var EM_LETRAS = [['normal', 'Normal', 15], ['grande', 'Grande', 17], ['muy', 'Muy grande', 19]];
+  var EM_LETRAS = [['normal', 'Por defecto', 15], ['grande', 'Grande', 17], ['muy', 'Muy grande', 19]];
   function emLetraActual(){ try { return localStorage.getItem('em:letra') || 'normal'; } catch (e) { return 'normal'; } }
   function emPonerLetra(k){
     if (k === 'normal') document.documentElement.removeAttribute('data-letra'); else document.documentElement.setAttribute('data-letra', k);
@@ -17207,8 +17209,8 @@ document.addEventListener('keydown', function(e){
     var v = document.createElement('div'); v.className = 'em-letra-velo'; v.setAttribute('data-hoja-letra', '');
     var pintar = function(){
       var k = emLetraActual(), t = (EM_LETRAS.find(function(x){ return x[0] === k; }) || EM_LETRAS[0])[2];
-      v.innerHTML = '<div class="em-letra-hoja" role="dialog" aria-label="Tamaño de la letra"><div class="g"></div><h3>Tamaño de la letra</h3>'
-        + '<p>Para leer más cómodo la guía de alimentación y las cápsulas. Las láminas de las cápsulas también se agrandan con dos dedos.</p>'
+      v.innerHTML = '<div class="em-letra-hoja" role="dialog" aria-label="Ajustes de lectura"><div class="g"></div><h3>Tamaño de la letra</h3>'
+        + '<p>Para leer más cómodo la guía de alimentación y las cápsulas. «Por defecto» deja la letra como siempre. Las láminas de las cápsulas también se agrandan con dos dedos.</p>'
         + '<div class="em-letra-ops">' + EM_LETRAS.map(function(x){ return '<button type="button" data-letra-op="' + x[0] + '" aria-pressed="' + (x[0] === k) + '"><b style="font-size:' + (x[2] + 3) + 'px">Aa</b><span>' + x[1] + '</span></button>'; }).join('') + '</div>'
         + '<div class="em-letra-muestra" style="font-size:' + t + 'px">La proteína en cada comida te ayuda a sostener el músculo y a llegar con menos hambre a la noche.</div>'
         + '<button type="button" class="em-letra-listo" data-letra-listo>Listo</button></div>';
@@ -17483,7 +17485,7 @@ html.em-v2 .v2-cab-tag.sug { background:#F3EEE6; color:#C95F17; }
 html.em-v2 .v2-cab-atajos { display:inline-flex; align-self:flex-start; gap:4px; margin:12px 0 0; padding:5px; border-radius:999px;
   background:rgba(255,255,255,.62); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
   box-shadow:0 4px 14px rgba(60,40,20,.10), inset 0 0 0 1px rgba(255,255,255,.7); }
-html.em-v2 .v2-cab-atajos button, html.em-v2 .v2-cab-atajos a { position:relative; width:40px; height:40px; border-radius:999px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:#C95F17; padding:0; text-decoration:none; }
+html.em-v2 .v2-cab-atajos button, html.em-v2 .v2-cab-atajos a { position:relative; width:40px; height:40px; border-radius:999px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:#EE8434; padding:0; text-decoration:none; }
 html.em-v2 .v2-cab-atajos button:active, html.em-v2 .v2-cab-atajos a:active { background:rgba(201,95,23,.10); }
 html.em-v2 .v2-cab-atajos .aa { font-family:inherit; font-size:17px; font-weight:800; line-height:1; letter-spacing:-.02em; text-transform:none; font-variant:normal; }
 html.em-v2 .v2-cab-atajos-fila { display:block; width:100%; flex-basis:100%; }
