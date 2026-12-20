@@ -18063,6 +18063,20 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + (q ? '<button type="button" aria-label="Borrar búsqueda" onclick="window._capBusca=\'\';window.capRender();">✕</button>' : '') + '</label>'
       + emBotonFiltros((capCat ? 1 : 0) + (capEst ? 1 : 0), 'window.capFiltros()') + '</div>'
       + emFiltroActivo([capCat, capEst === 'sinleer' ? 'Sin leer' : capEst === 'leidas' ? 'Leídas' : ''], "window._capCat='';window._capEst='';window.capRender();");
+    // «Para ti esta semana»: la que te dejó tu coach (grande) y las que
+    // explican tu semana. Solo sin búsqueda ni filtros.
+    try { pedirDatos(); } catch (e) {}
+    var pt = (!q && !capCat && !capEst) ? paraTi() : [];
+    if (pt.length) {
+      html += '<div class="v2-cap-sec">Para ti esta semana</div><div class="v2-parati" data-parati>' + pt.map(function(z, k){
+        var grande = k === 0 && z.de === 'Te la dejó tu coach';
+        var img = 'capsulas/portadas/' + (grande ? '' : 'mini/') + esc(window.emPortada ? window.emPortada(z.c.id) : z.c.id) + '.jpg?v=20261202b';
+        return '<button type="button" class="pt' + (grande ? ' coach' : '') + '" data-parati-cap="' + esc(z.c.id) + '" onclick="capOpen(' + z.i + ')"><img src="' + img + '" alt="" loading="lazy"><span>'
+          + '<span class="de">' + esc(z.de) + '</span><span class="t">' + esc(z.c.title) + '</span>'
+          + (z.porque ? '<span class="p">' + esc(z.porque) + '</span>' : '') + (z.msj ? '<span class="m">«' + esc(z.msj) + '»</span>' : '')
+          + (grande ? '<span class="leer">Leer · ' + esc(meta(z.c).replace(' de lectura', '')) + '</span>' : '') + '</span></button>';
+      }).join('') + '</div><div class="v2-cap-sec">Todas</div>';
+    }
     // Sin «Cápsula de la semana» (se quitó: la lista va directo a los
     // estantes por tema, y «Sigue leyendo» si hay alguna a medias).
     // Sigue leyendo: las que quedaron a medias.
@@ -18330,7 +18344,10 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   window.addEventListener('message', function(ev){
     var d = ev && ev.data;
     if (!d || d.tipo !== 'em-datos' || ev.source !== window.parent) return;
-    window.EM_DATOS = { peso: d.peso, pesos: Array.isArray(d.pesos) ? d.pesos : [], ejercicio: d.ejercicio || null };
+    window.EM_DATOS = { peso: d.peso, pesos: Array.isArray(d.pesos) ? d.pesos : [], ejercicio: d.ejercicio || null,
+      pedidas: Array.isArray(d.pedidas) ? d.pedidas : [], subir: Array.isArray(d.subir) ? d.subir : [], nutri: d.nutri || null };
+    try { pintarPaso(); } catch (e) {}
+    try { if (!actual && document.getElementById('cap-gal')) window.capRender(); } catch (e) {}
     // Su sexo elige la versión de algunas portadas (hombre o mujer). 'X' =
     // su ficha no lo tiene (queda la de siempre, sin volver a esperar).
     var sxNuevo = d.sexo === 'M' || d.sexo === 'F' ? d.sexo : 'X';
@@ -18373,6 +18390,129 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     'bie-10-dormir-mejor': ['52-estrategias-practicas-para-mejorar-tu-descanso', 'Capítulo 5.2 · Estrategias prácticas para mejorar tu descanso'],
     'bie-27-semana-mala': ['41-el-sistema-antes-que-la-perfeccion', 'Capítulo 4.1 · El sistema antes que la perfección']
   };
+  // ── «Tu paso esta semana» y «Para ti esta semana» ─────────────────────
+  // Con sus datos (los manda la app: em-datos) cuando la cápsula tiene un
+  // dato detrás; si no, el «Hazlo hoy» de la cápsula. Abajo, «Lo voy a
+  // hacer» (su compromiso, le llega al coach) y «Tengo una duda».
+  var COMP_KEY = 'em_compromisos', DUDA_KEY = 'em_dudas';
+  var leerMapa = function(k){ try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+  var guardarMapa = function(k, id, v){ var m = leerMapa(k); m[id] = v; try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {} };
+  var num = function(n){ return fmtNum(n, Math.round(n * 10) % 10 ? 1 : 0); };
+  var SENALES = [
+    { id: 'nut-07-cada-macro', ok: function(D){ var n = D.nutri; return n && n.pctP != null && n.pctP < 80 ? 'Tu proteína quedó en ' + n.pctP + ' % de tu meta esta semana.' : ''; } },
+    { id: 'ent-04-subir-peso', ok: function(D){ var s = D.subir && D.subir[0]; return s ? 'Ya cerraste tu rango en ' + s.nombre + '.' : ''; } },
+    { id: 'nut-09-comer-sin-pesar', ok: function(D){ var n = D.nutri; return n && n.dias != null && n.dias < 4 ? 'Registraste ' + n.dias + ' de 7 días esta semana.' : ''; } },
+    { id: 'nut-23-hambre-saciedad', ok: function(D){ var n = D.nutri; return n && n.pctK != null && n.pctK > 115 ? 'Comiste ' + n.pctK + ' % de tu meta de calorías.' : ''; } }
+  ];
+  function pasoDe(c){
+    var D = window.EM_DATOS || {}, x = X[c.id] || {}, n = D.nutri;
+    if (c.id === 'ent-04-subir-peso' && D.subir && D.subir[0]) {
+      var s = D.subir[0], u = s.unidad || 'kg', mn = Math.min.apply(null, s.reps);
+      return { t: 'En <b>' + esc(s.nombre) + '</b> cerraste ' + s.reps.length + ' × ' + mn + ' con ' + esc(num(s.peso)) + ' ' + u + '. El próximo entreno, prueba <b>' + esc(num(s.sugerido)) + ' ' + u + '</b>.',
+        plano: 'En ' + s.nombre + ': probar ' + num(s.sugerido) + ' ' + u + ' el próximo entreno', dato: 'Sale de lo que registraste el ' + fechaCorta(s.fecha) + '.' };
+    }
+    if (c.id === 'nut-07-cada-macro' && n && n.proteina != null && n.metaP) {
+      var falta = Math.max(0, Math.round((n.metaP - n.proteina) / 5) * 5);
+      return falta >= 10
+        ? { t: 'Comiste en promedio <b>' + n.proteina + ' g</b> de proteína al día; tu meta es ' + n.metaP + ' g. Súmale <b>' + falta + ' g al día</b>: por ejemplo, 2 huevos (12 g) o un yogur griego (15 g).',
+            plano: 'Sumar ' + falta + ' g de proteína al día', dato: 'Sale de lo que registraste los últimos 7 días.' }
+        : { t: 'Vas en <b>' + (n.pctP || 100) + ' %</b> de tu meta de proteína. Esta semana, mantenla repartida en tus comidas.', plano: 'Mantener la proteína repartida en mis comidas', dato: 'Sale de lo que registraste los últimos 7 días.' };
+    }
+    if (c.id === 'nut-09-comer-sin-pesar' && n && n.dias != null)
+      return { t: 'Registraste <b>' + n.dias + ' de 7 días</b>. Esta semana, registra al menos <b>5 días</b>, aunque no sean perfectos.', plano: 'Registrar al menos 5 días esta semana', dato: 'Sale de tu registro de los últimos 7 días.' };
+    if (c.id === 'nut-23-hambre-saciedad' && n && n.pctK != null && n.pctK > 110)
+      return { t: 'Comiste en promedio el <b>' + n.pctK + ' %</b> de tu meta de calorías. Esta semana, suma una porción de verduras a la cena para llenarte con menos.', plano: 'Sumar verduras a la cena', dato: 'Sale de lo que registraste los últimos 7 días.' };
+    if (x.hoy) return { t: esc(x.hoy.t), plano: x.hoy.t, dato: x.hoy.p || '' };
+    return null;
+  }
+  function pasoHTML(c){
+    var p = pasoDe(c);
+    if (!p) return '';
+    var comp = leerMapa(COMP_KEY)[c.id], duda = leerMapa(DUDA_KEY)[c.id];
+    var pie = comp
+      ? '<p class="hecho">✓ Te comprometiste: «' + esc(comp.t) + '». Tu coach ya lo sabe.</p>'
+      : '<div class="bts"><button type="button" class="si" data-paso-si>Lo voy a hacer</button><button type="button" class="duda" data-paso-duda>Tengo una duda</button></div>';
+    var dudaH = duda ? '<p class="hecho">Le preguntaste a tu coach: «' + esc(duda.t) + '»</p>'
+      : '<div class="dudabox" data-dudabox hidden><textarea rows="3" maxlength="600" placeholder="Escribe tu duda…"></textarea><button type="button" data-duda-enviar>Enviar a mi coach</button><p class="estado" hidden></p></div>';
+    return '<div class="k">Tu paso esta semana</div><p class="t">' + p.t + '</p>' + (p.dato ? '<p class="dato">' + esc(p.dato) + '</p>' : '') + pie + dudaH;
+  }
+  function enviarCoach(cuerpo){
+    var base = (typeof MT_AUTH_URL !== 'undefined' && MT_AUTH_URL) ? MT_AUTH_URL.replace(/\/+$/, '') : '';
+    return fetch(base + '/api/authorize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+  function activarPaso(c){
+    var box = caja && caja.querySelector('[data-paso3]');
+    if (!box) return;
+    box.hidden = !box.innerHTML;
+    var si = box.querySelector('[data-paso-si]'), du = box.querySelector('[data-paso-duda]');
+    if (si) si.addEventListener('click', function(){
+      var p = pasoDe(c); if (!p) return;
+      si.disabled = true; si.textContent = 'Guardando…';
+      enviarCoach({ accion: 'capsula_compromiso', name: nombreCliente(), capsula_id: c.id, capsula_titulo: c.title, texto: p.plano }).then(function(j){
+        guardarMapa(COMP_KEY, c.id, { t: p.plano, en: Date.now(), enviado: !!(j && j.ok) });
+        try { capMarkRead(c.id); } catch (e) {}
+        box.innerHTML = pasoHTML(c); activarPaso(c);
+      });
+    });
+    if (du) du.addEventListener('click', function(){ var b = box.querySelector('[data-dudabox]'); if (b) { b.hidden = !b.hidden; if (!b.hidden) b.querySelector('textarea').focus(); } });
+    var env = box.querySelector('[data-duda-enviar]');
+    if (env) env.addEventListener('click', function(){
+      var ta = box.querySelector('[data-dudabox] textarea'), est = box.querySelector('[data-dudabox] .estado'), txt = String(ta.value || '').trim();
+      if (!txt) { ta.focus(); return; }
+      env.disabled = true; env.textContent = 'Enviando…';
+      enviarCoach({ accion: 'capsula_duda', name: nombreCliente(), capsula_id: c.id, capsula_titulo: c.title, texto: txt }).then(function(j){
+        if (j && j.ok) { guardarMapa(DUDA_KEY, c.id, { t: txt, en: Date.now() }); box.innerHTML = pasoHTML(c); activarPaso(c); }
+        else { env.disabled = false; env.textContent = 'Enviar a mi coach'; est.hidden = false; est.textContent = 'No se pudo enviar. Inténtalo de nuevo en un momento.'; }
+      });
+    });
+  }
+  function pintarPaso(){
+    if (!caja || !actual) return;
+    var box = caja.querySelector('[data-paso3]');
+    if (!box || box.querySelector('[data-dudabox]:not([hidden])')) return;
+    box.innerHTML = pasoHTML(actual); activarPaso(actual);
+  }
+  // «Para ti esta semana»: lo que te dejó tu coach y lo que explica tu semana (sin las ya leídas).
+  function paraTi(){
+    var D = window.EM_DATOS; if (!D) return [];
+    var read = capGetRead(), out = [], vistos = {};
+    var idx = function(id){ for (var i = 0; i < CAPSULAS.length; i++) if (CAPSULAS[i].id === id) return i; return -1; };
+    (D.pedidas || []).forEach(function(p){
+      var id = String(p.capsula || ''), i = idx(id);
+      if (i < 0 || vistos[id] || read.indexOf(id) !== -1) return; vistos[id] = 1;
+      var se = SENALES.filter(function(z){ return z.id === id; })[0];
+      out.push({ i: i, c: CAPSULAS[i], de: 'Te la dejó tu coach', porque: (se && se.ok(D)) || '', msj: p.mensaje || '' });
+    });
+    SENALES.forEach(function(z){
+      var i = idx(z.id), por = z.ok(D);
+      if (i < 0 || !por || vistos[z.id] || read.indexOf(z.id) !== -1) return; vistos[z.id] = 1;
+      out.push({ i: i, c: CAPSULAS[i], de: 'Según tu semana', porque: por, msj: '' });
+    });
+    return out.slice(0, 3);
+  }
+  (function(){
+    var st = document.createElement('style');
+    st.textContent = '.v2-lec .v3 .hero{height:clamp(150px,42vw,200px)!important}'
+      + '.paso3{margin:16px 0 6px;background:#1D1D1F;color:#fff;border-radius:20px;padding:16px 16px 14px}'
+      + '.paso3[hidden]{display:none}.paso3 .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#F2C94C;margin-bottom:6px}'
+      + '.paso3 .t{margin:0;font-size:16.5px;line-height:1.42;font-weight:600}.paso3 .t b{color:#F2C94C}'
+      + '.paso3 .dato{margin:6px 0 0;font-size:13px;color:#CFCAC0}.paso3 .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}'
+      + '.paso3 .bts button{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}'
+      + '.paso3 .si{background:#F2C94C;color:#1D1D1F}.paso3 .duda{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}'
+      + '.paso3 .hecho{margin:12px 0 0;font-size:14px;color:#BFE3C9;font-weight:700}'
+      + '.paso3 .dudabox{margin-top:10px}.paso3 .dudabox textarea{width:100%;box-sizing:border-box;border-radius:12px;border:0;padding:10px;font:inherit;font-size:15px}'
+      + '.paso3 .dudabox button{margin-top:8px;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;background:#fff;color:#1D1D1F}'
+      + '.paso3 .estado{color:#F7B574;font-size:13px;margin:6px 0 0}'
+      + '.prof3-k{margin:22px 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8E897F;border-top:1px solid #E6E0D4;padding-top:14px}'
+      + '.v2-parati{display:grid;gap:10px;margin:4px 0 6px}.v2-parati .pt{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;background:#fff;border:0;border-radius:18px;padding:10px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(31,31,31,.06)}'
+      + '.v2-parati .pt img{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#EDEAE3}'
+      + '.v2-parati .de{display:block;font-size:12px;font-weight:800;color:#C95F17}.v2-parati .t{display:block;font-size:16px;font-weight:850;color:#1D1D1F;margin-top:2px}'
+      + '.v2-parati .p{display:block;font-size:13px;color:#55534E;margin-top:3px;line-height:1.35}.v2-parati .m{display:block;font-size:12.5px;color:#6E6A63;font-style:italic;margin-top:3px}'
+      + '.v2-parati .pt.coach{grid-template-columns:1fr}.v2-parati .pt.coach img{width:100%;height:120px}'
+      + '.v2-parati .leer{display:inline-block;margin-top:8px;background:#F2C94C;color:#1D1D1F;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px}';
+    document.head.appendChild(st);
+  })();
   function lectura(c){
     lecId = c.id;
     var h = H[c.id], x = X[c.id] || {}, t = tema(c), P = h.pantallas, i0 = 0;
@@ -18385,6 +18525,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + '<div class="cat">' + esc(catNorm(c.cat)) + (num ? ' · cápsula ' + num : '') + ' · ' + esc(meta(c).replace(' de lectura', '')) + '</div>'
       + '<h1>' + esc(c.title) + '</h1>' + (h.sub ? '<div class="sub">' + esc(h.sub) + '</div>' : '')
       + (x.resumen ? '<div class="resumen30"><div class="k">En 30 segundos</div><ol>' + x.resumen.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '')
+      + '<div class="paso3" data-paso3>' + pasoHTML(c) + '</div>'
+      + '<div class="prof3-k" data-prof3>Para profundizar</div>'
       + '<div class="pasos-ini">' + pasosHTML() + '</div>';
     // 1 · Para qué te sirve.
     out += apertura(0);
@@ -18579,7 +18721,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     document.body.style.overflow = 'hidden';
     caja.querySelector('.volver').addEventListener('click', cerrar);
     activar(c);
-    pintarTuCaso(); usarPesoApp(); pedirDatos();
+    pintarTuCaso(); usarPesoApp(); pedirDatos(); activarPaso(c);
     activarCapitulos(c);
     caja.querySelector('.listo').addEventListener('click', function(){ try { capMarkRead(c.id); } catch (e) {} guardarPos(c.id, 0); cerrar(); });
     // Al llegar a la regla queda leída (y viaja al coach por el mismo canal).
