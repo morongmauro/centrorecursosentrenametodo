@@ -1,7 +1,7 @@
 // Cápsulas «para ti»: con los datos que manda la app (em-datos), arriba sale
 // «Para ti esta semana» (la que dejó el coach y las que explican su semana) y
 // dentro de la cápsula «Tu paso esta semana» con sus números, «Lo voy a
-// hacer» (va al coach) y «Tengo una duda». Capturas en pruebas/lectura/.
+// hacer» (va al coach) y «No me quedó claro». Capturas en pruebas/lectura/.
 //   NODE_PATH=… node pruebas/para-ti.mjs
 import { createRequire } from 'module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const r = createRequire(import.meta.url); const { chromium } = r('playwright');
@@ -49,10 +49,11 @@ await p.evaluate(() => capOpen(CAPSULAS.findIndex(c => c.id === 'bie-10-dormir-m
 const paso2 = (await p.locator('#v2-lec [data-paso3]').innerText()).replace(/\s+/g, ' ');
 ok(`sin dato: su paso es el «Hazlo hoy» de la cápsula (${paso2.slice(0, 100)})`, /Tu paso esta semana/i.test(paso2) && /Lo voy a hacer/.test(paso2));
 await p.locator('#v2-lec [data-paso-duda]').click();
-await p.locator('#v2-lec [data-dudabox] textarea').fill('¿Y si trabajo de noche?');
-await p.locator('#v2-lec [data-duda-enviar]').click(); await p.waitForTimeout(800);
+await p.waitForTimeout(800);
+ok('La cápsula no le pide escribir nada', await p.locator('#v2-lec textarea').count() === 0);
 const duda = ENVIOS.find(x => x.accion === 'capsula_duda');
-ok('«Tengo una duda» le llega al coach', duda && duda.capsula_id === 'bie-10-dormir-mejor' && /trabajo de noche/.test(duda.texto), JSON.stringify(duda));
+ok('«No me quedó claro» le llega al coach con un toque', duda && duda.capsula_id === 'bie-10-dormir-mejor' && /^No me quedó claro/.test(duda.texto), JSON.stringify(duda));
+ok('Le confirma que el coach se lo explica', /no te quedó claro/i.test(await p.locator('#v2-lec [data-paso3]').innerText()));
 ok('sin errores', !err.length, err.join(' | '));
 await b.close(); srv.close();
 console.log(mal ? `\n${mal} con problemas` : '\ntodo bien'); process.exit(mal ? 1 : 0);

@@ -18431,9 +18431,10 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     var comp = leerMapa(COMP_KEY)[c.id], duda = leerMapa(DUDA_KEY)[c.id];
     var pie = comp
       ? '<p class="hecho">✓ Te comprometiste: «' + esc(comp.t) + '». Tu coach ya lo sabe.</p>'
-      : '<div class="bts"><button type="button" class="si" data-paso-si>Lo voy a hacer</button><button type="button" class="duda" data-paso-duda>Tengo una duda</button></div>';
-    var dudaH = duda ? '<p class="hecho">Le preguntaste a tu coach: «' + esc(duda.t) + '»</p>'
-      : '<div class="dudabox" data-dudabox hidden><textarea rows="3" maxlength="600" placeholder="Escribe tu duda…"></textarea><button type="button" data-duda-enviar>Enviar a mi coach</button><p class="estado" hidden></p></div>';
+      : '<div class="bts"><button type="button" class="si" data-paso-si>Lo voy a hacer</button><button type="button" class="duda" data-paso-duda>No me quedó claro</button></div>';
+    // Sin escribir nada: un toque y el coach se lo explica.
+    var dudaH = duda ? '<p class="hecho">Le avisaste a tu coach que no te quedó claro. Te lo explica pronto.</p>'
+      : '<p class="estado" data-duda-estado hidden></p>';
     return '<div class="k">Tu paso esta semana</div><p class="t">' + p.t + '</p>' + (p.dato ? '<p class="dato">' + esc(p.dato) + '</p>' : '') + pie + dudaH;
   }
   function enviarCoach(cuerpo){
@@ -18455,22 +18456,20 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
         box.innerHTML = pasoHTML(c); activarPaso(c);
       });
     });
-    if (du) du.addEventListener('click', function(){ var b = box.querySelector('[data-dudabox]'); if (b) { b.hidden = !b.hidden; if (!b.hidden) b.querySelector('textarea').focus(); } });
-    var env = box.querySelector('[data-duda-enviar]');
-    if (env) env.addEventListener('click', function(){
-      var ta = box.querySelector('[data-dudabox] textarea'), est = box.querySelector('[data-dudabox] .estado'), txt = String(ta.value || '').trim();
-      if (!txt) { ta.focus(); return; }
-      env.disabled = true; env.textContent = 'Enviando…';
+    if (du) du.addEventListener('click', function(){
+      var p = pasoDe(c), est = box.querySelector('[data-duda-estado]');
+      var txt = 'No me quedó claro' + (p ? ': ' + p.plano : '');
+      du.disabled = true; du.textContent = 'Enviando…';
       enviarCoach({ accion: 'capsula_duda', name: nombreCliente(), capsula_id: c.id, capsula_titulo: c.title, texto: txt }).then(function(j){
         if (j && j.ok) { guardarMapa(DUDA_KEY, c.id, { t: txt, en: Date.now() }); box.innerHTML = pasoHTML(c); activarPaso(c); }
-        else { env.disabled = false; env.textContent = 'Enviar a mi coach'; est.hidden = false; est.textContent = 'No se pudo enviar. Inténtalo de nuevo en un momento.'; }
+        else { du.disabled = false; du.textContent = 'No me quedó claro'; if (est) { est.hidden = false; est.textContent = 'No se pudo enviar. Inténtalo de nuevo en un momento.'; } }
       });
     });
   }
   function pintarPaso(){
     if (!caja || !actual) return;
     var box = caja.querySelector('[data-paso3]');
-    if (!box || box.querySelector('[data-dudabox]:not([hidden])')) return;
+    if (!box) return;
     box.innerHTML = pasoHTML(actual); activarPaso(actual);
   }
   // «Para ti esta semana»: lo que te dejó tu coach y lo que explica tu semana (sin las ya leídas).
@@ -18565,11 +18564,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     var nPreg = (x.caso2 ? 1 : 0) + (x.caso ? 1 : 0);
     if (x.caso2) out += casoHTML(x.caso2, 2, nPreg > 1 ? 'Pregunta 1 de 2' : 'Comprueba');
     if (x.caso) out += casoHTML(x.caso, 1, nPreg > 1 ? 'Pregunta 2 de 2' : 'Comprueba');
-    if (x.pregunta && preguntaPedida(c.id)) {
-      var ya = respuestaGuardada(c.id);
-      out += '<div class="pregunta"><div class="k">Tu coach te pregunta</div><p class="lead">' + esc(mayus(x.pregunta)) + '</p>'
-        + (ya ? '<p class="enviado">Le respondiste: «' + esc(ya) + '»</p>' : '<textarea rows="3" maxlength="600" placeholder="Escribe tu respuesta…"></textarea><button type="button" class="enviar">Enviar a mi coach</button><p class="estado" hidden></p>') + '</div>';
-    }
+    // Sin preguntas abiertas: el cliente no escribe nada en la cápsula.
     if (regla) out += '<div class="regla" data-fin>' + esc(regla.regla[0]) + '<span>' + esc(regla.regla[1]) + '</span></div>';
     // Para profundizar: el capítulo de la guía que amplía esta cápsula.
     // Opcional: la cápsula es el mínimo; la guía, para quien quiere más.
@@ -18656,23 +18651,6 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
           try { if (window.emQuiz) window.emQuiz(c.id, n, k, k === Q.ok, (Q.err && Q.err[k]) || ''); } catch (e) {}
         });
       });
-    });
-    var pr = caja.querySelector('.pregunta .enviar');
-    if (pr) pr.addEventListener('click', function(){
-      var ta = caja.querySelector('.pregunta textarea'), est = caja.querySelector('.pregunta .estado'), txt = String(ta.value || '').trim();
-      if (!txt) { ta.focus(); return; }
-      pr.disabled = true; pr.textContent = 'Enviando…';
-      var base = (typeof MT_AUTH_URL !== 'undefined' && MT_AUTH_URL) ? MT_AUTH_URL.replace(/\/+$/, '') : '';
-      fetch(base + '/api/authorize', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accion: 'capsula_respuesta', name: nombreCliente(), capsula_id: c.id, capsula_titulo: c.title, pregunta: x.pregunta, texto: txt }) })
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(j){
-          if (j && j.ok) {
-            guardarRespuesta(c.id, txt);
-            ta.remove(); pr.remove(); est.hidden = false; est.className = 'enviado'; est.textContent = 'Enviado. Tu coach ya lo tiene.';
-          } else { pr.disabled = false; pr.textContent = 'Enviar a mi coach'; est.hidden = false; est.textContent = 'No se pudo enviar. Inténtalo de nuevo en un momento.'; }
-        })
-        .catch(function(){ pr.disabled = false; pr.textContent = 'Enviar a mi coach'; est.hidden = false; est.textContent = 'Sin conexión. Inténtalo de nuevo en un momento.'; });
     });
     var ag = caja.querySelector('[data-guia]');
     if (ag) ag.addEventListener('click', function(){ var slug = ag.getAttribute('data-guia'); cerrar(); guiaIrA(slug); });
