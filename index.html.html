@@ -17284,7 +17284,7 @@ document.addEventListener('keydown', function(e){
     // Debajo del título, la pastilla: Indispensable (cápsulas) o Sugerido (guía).
     var tag = d.querySelector('.v2-cab-tag');
     if (!tag && h) { tag = document.createElement('span'); h.insertAdjacentElement('afterend', tag); }
-    if (tag) { tag.className = 'v2-cab-tag ' + (guia ? 'sug' : 'ind'); tag.setAttribute('data-tag', guia ? 'sugerido' : 'indispensable'); tag.textContent = guia ? 'Sugerido' : 'Indispensable'; }
+    if (tag) { tag.className = 'v2-cab-tag ' + (guia ? 'sug' : 'ind'); tag.setAttribute('data-tag', guia ? 'sugerido' : 'indispensable'); tag.textContent = ''; }
     if (tag && !d.querySelector('.v2-cab-atajos-fila')) tag.insertAdjacentElement('afterend', emAtajos());
     if (il) il.style.display = guia ? 'none' : '';
     var pie = d.querySelector('.v2-cab-pie'); if (pie) pie.style.display = guia ? 'none' : '';
@@ -18117,7 +18117,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
         return '<button type="button" class="pt' + (grande ? ' coach' : '') + '" data-parati-cap="' + esc(z.c.id) + '" onclick="capOpen(' + z.i + ')"><img src="' + img + '" alt="" loading="lazy"><span>'
           + '<span class="de">' + esc(z.de) + '</span><span class="t">' + esc(z.c.title) + '</span>'
           + (z.porque ? '<span class="p">' + esc(z.porque) + '</span>' : '') + (z.msj ? '<span class="m">«' + esc(z.msj) + '»</span>' : '')
-          + (grande ? '<span class="leer">Leer · ' + esc(meta(z.c).replace(' de lectura', '')) + '</span>' : '') + '</span></button>';
+          + (grande ? '<span class="leer">Leer, ' + esc(meta(z.c).replace(' de lectura', '')) + '</span>' : '') + '</span></button>';
       }).join('') + '</div><div class="v2-cap-sec">Todas</div>';
     }
     // Sin «Cápsula de la semana» (se quitó: la lista va directo a los
@@ -18555,7 +18555,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + '.v2-parati .de{display:block;font-size:13px;font-weight:800;color:#C95F17}.v2-parati .t{display:block;font-size:16px;font-weight:850;color:#1D1D1F;margin-top:2px}'
       + '.v2-parati .p{display:block;font-size:13px;color:#55534E;margin-top:3px;line-height:1.35}.v2-parati .m{display:block;font-size:13px;color:#6E6A63;font-style:italic;margin-top:3px}'
       + '.v2-parati .pt.coach{grid-template-columns:1fr}.v2-parati .pt.coach img{width:100%;height:120px}'
-      + '.v2-parati .leer{display:inline-block;margin-top:8px;background:#F2C94C;color:#1D1D1F;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px}';
+      + '.v2-parati .leer{display:inline-block;margin-top:8px;background:#F2C94C;color:#1D1D1F;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px}'
+      + '.v2-parati .pt.coach{padding:0;overflow:hidden;gap:0;border-radius:28px}.v2-parati .pt.coach img{height:190px;border-radius:0}.v2-parati .pt.coach>span{display:block;padding:14px 16px 16px}.v2-parati .pt.coach .t{font-size:20px;letter-spacing:-.02em;line-height:1.2}.v2-parati .pt.coach .p,.v2-parati .pt.coach .m{font-size:15px;font-style:normal}.v2-parati .pt.coach .leer{display:grid;place-items:center;height:50px;padding:0;margin-top:14px;font-size:16.5px}';
     document.head.appendChild(st);
   })();
   function lectura(c){
@@ -18947,6 +18948,19 @@ html.em-en-app .v2-cab.curva.con-aro .v2-cab-et, html.em-en-app .v2-cab.curva.co
 /* La guía: sin el segundo título (la cabecera ya dice qué es) ni la fila de
    atajos (está en Cápsulas). Los capítulos quedan a la vista. */
 html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b):not(.v2-leyendo) .ga-cover { display:none !important; }
+/* Menos cosas a la vez (dic 2026): sin la pastilla de «Indispensable», los
+   tres atajos en una línea (como en Entreno y Comida) y el aro sin el cuadro
+   de vidrio detrás. Todo sigue en el mismo sitio y en el mismo orden. */
+html.em-en-app .v2-cab-tag { display:none !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila .v2-cab-atajos { display:grid !important; grid-template-columns:repeat(3,1fr); gap:8px !important; padding:0 !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] { position:relative; display:flex !important; flex-direction:row !important; align-items:center; justify-content:center; gap:7px !important; height:46px !important; min-height:46px !important; width:auto !important; border-radius:999px !important; background:#fff !important; box-shadow:0 1px 2px rgba(40,40,30,.05),0 6px 18px rgba(60,60,40,.06) !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo]::after { font-size:15px !important; font-weight:650 !important; color:#1F1F1F !important; margin:0 !important; position:static !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] i { top:4px; right:auto; left:calc(50% - 33px); }
+html.em-en-app .v2-cab-aro .v2-blob-svg, html.em-en-app .v2-cab-aro .v2-blob::after, html.em-en-app .v2-cab-aro .v2-blob-vd, html.em-en-app .v2-cab-aro .v2-blob-d { display:none !important; }
+/* Lo que se toca, responde. */
+html.em-en-app :is(button,a[href],[role="button"]) { transition:scale .14s cubic-bezier(.2,.8,.2,1),filter .14s ease; }
+html.em-en-app :is(button,a[href],[role="button"]):active { scale:.965; filter:brightness(.94); }
+@media (prefers-reduced-motion:reduce){ html.em-en-app :is(button,a[href],[role="button"]):active { scale:none; } }
 html.em-en-app .v2-cab.es-guia .v2-cab-atajos-fila { display:none; }
 /* Videos empieza a la misma altura que las demás. */
 html.em-en-app .v2-cab[data-v2-cab="videos"] { margin-top:-8px !important; }
