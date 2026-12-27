@@ -7,6 +7,20 @@
 <!-- Siempre clara: que el modo oscuro del teléfono no le cambie los colores (igual que la app). -->
 <meta name="color-scheme" content="light dark">
 <style>:root{color-scheme:only light}</style>
+<script>
+  /* Samsung Internet pinta de negro toda página que diga «solo clara». A la
+     que dice que ya maneja el oscuro no la toca: en Samsung se declara así y
+     los colores siguen siendo los mismos de siempre (los de la marca). */
+  if (/SamsungBrowser/i.test(navigator.userAgent)) document.documentElement.classList.add('en-samsung');
+</script>
+<style>
+  :root.en-samsung { color-scheme: light dark; color: #1F1F1F; }
+  @media (prefers-color-scheme: dark) {
+    :root.en-samsung { background: #F3F1EB; }
+    .en-samsung :where(input, textarea, select) { background-color: #FFFFFF; color: #1F1F1F; }
+    .en-samsung :where(dialog) { background-color: #FFFFFF; color: #1F1F1F; }
+  }
+</style>
 <title>Entrena con Método – Centro de Aprendizaje</title>
 <link rel="icon" type="image/svg+xml" href="/img/icono.svg?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icono-192.png?v=4">
