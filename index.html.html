@@ -16,6 +16,44 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="guiaalimentacion.css">
 <script>
+// MUESTRA (?mt_muestra=1): el coach enseña la app a un interesado con un cliente
+// inventado (Meal Tracker › src/muestra). Aquí nada se guarda ni se registra:
+// el almacén vive en memoria y las llamadas a la base se responden vacías.
+(function(){
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('mt_muestra') !== '1') return;
+    var nombre = q.get('mt_name') || 'Muestra', mem = {};
+    var poner = function(k, v){ mem[k] = JSON.stringify(v); };
+    poner('em_client', { name: nombre, t: Date.now(), via: 'mealtracker' });
+    mem.em_progress_owner = nombre;
+    poner('em_hub_read_sections', ['programa', 'app', 'meal-tracker', 'journey', 'faq']);
+    poner('em_cap_read', ['ent-01-capacidades','ent-02-crece-musculo','ent-03-lenguaje-rutina','ent-12-fases-repeticion','ent-17-calentamiento','ent-18-descanso-series','nut-07-cada-macro','nut-08-grasa-y-musculo','nut-09-comer-sin-pesar','nut-22-comer-fuera','bie-10-dormir-mejor']);
+    poner('em_ga_read', ['no-es-una-decision-aislada-es-un-sistema','como-leer-esta-guia','capitulo-1-antes-de-cambiar-tu-alimentacion-entiende-tu-cuer']);
+    poner('em_pod_seen', ['compra-cafe','hub-esencial-grasa','hub-walker-sueno']);
+    mem.em_cloud_backfilled = '1';
+    var st = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function(k, v){ mem[k] = String(v); },
+      removeItem: function(k){ delete mem[k]; },
+      clear: function(){ mem = {}; },
+      key: function(i){ return Object.keys(mem)[i] || null; }
+    };
+    Object.defineProperty(st, 'length', { get: function(){ return Object.keys(mem).length; } });
+    Object.defineProperty(window, 'localStorage', { value: st, configurable: true });
+    var red = window.fetch.bind(window);
+    var ok = function(o){ return Promise.resolve(new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } })); };
+    window.fetch = function(u, o){
+      var d = String((u && u.url) || u);
+      if (/\/rest\/v1\//.test(d)) return ok([]);
+      if (/\/api\/authorize/.test(d)) return ok({ authorized: true, status: 'activo' });
+      return red(u, o);
+    };
+    window.EM_MUESTRA = true;
+  } catch(e){}
+})();
+</script>
+<script>
 // VISUAL NUEVA (en prueba): la misma lista que VISUAL_V2 en src/v2.js del
 // Meal Tracker. Se mira el nombre que manda la app (?mt_name) o el de la
 // sesión guardada. Con la clase em-v2, Onboarding y Cápsulas toman la piel
