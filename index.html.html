@@ -18310,12 +18310,12 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   function pasosHTML(){
     return '<div class="steps">' + PILARES.map(function(p, k){ return '<button type="button" data-paso="' + k + '" style="' + pilarVars(k) + '"><b>' + (k + 1) + '</b>' + p[0] + '</button>'; }).join('') + '</div>';
   }
-  // Cada macro con su color: proteína azul, grasa amarilla, carbohidrato verde.
+  // Cada macro con el color que tiene en la app: proteína naranja, carbohidrato amarillo, grasa verde aguacate.
   function macro(k){
     var s = String(k || '').toLowerCase();
-    if (/^prote/.test(s)) return { c: '#3C7BD6', f: '#FFFFFF', t: '#24579F' };
-    if (/^grasa/.test(s)) return { c: '#F2C94C', f: '#1F1F1F', t: '#8A6400' };
-    if (/^carbo/.test(s)) return { c: '#46965A', f: '#FFFFFF', t: '#2E6B3E' };
+    if (/^prote/.test(s)) return { c: '#EE8434', f: '#1F1F1F', t: '#A8460B' };
+    if (/^grasa/.test(s)) return { c: '#6E9438', f: '#FFFFFF', t: '#4F6E22' };
+    if (/^carbo/.test(s)) return { c: '#F2C94C', f: '#1F1F1F', t: '#8A6400' };
     return null;
   }
   var mayus = function(s){ return String(s).replace(/^(¿?)(.)/, function(m, q, l){ return q + l.toUpperCase(); }); };
