@@ -18130,12 +18130,12 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (pt.length) {
       html += '<div class="v2-cap-sec">Para ti esta semana</div><div class="v2-parati" data-parati>' + pt.map(function(z, k){
         var grande = k === 0 && z.de === 'Te la dejó tu coach';
-        var img = 'capsulas/portadas/' + (grande ? '' : 'mini/') + esc(window.emPortada ? window.emPortada(z.c.id) : z.c.id) + '.jpg?v=20261202b';
+        var img = 'capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(z.c.id) : z.c.id) + '.jpg?v=20261202b';
         return '<button type="button" class="pt' + (grande ? ' coach' : '') + '" data-parati-cap="' + esc(z.c.id) + '" onclick="capOpen(' + z.i + ')"><img src="' + img + '" alt="" loading="lazy"><span>'
           + '<span class="de">' + esc(z.de) + '</span><span class="t">' + esc(z.c.title) + '</span>'
           + (z.porque ? '<span class="p">' + esc(z.porque) + '</span>' : '') + (z.msj ? '<span class="m">«' + esc(z.msj) + '»</span>' : '')
           + (grande ? '<span class="leer">Leer, ' + esc(meta(z.c).replace(' de lectura', '')) + '</span>' : '') + '</span></button>';
-      }).join('') + '</div><div class="v2-cap-sec">Todas</div>';
+      }).join('') + '</div>';
     }
     // Sin «Cápsula de la semana» (se quitó: la lista va directo a los
     // estantes por tema, y «Sigue leyendo» si hay alguna a medias).
@@ -18262,19 +18262,14 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (s.p) out += s.fijo ? '<p>' + esc(s.p) + '</p>' : parrafo(s.p);
     return out + (extra || '') + '</div>';
   }
-  // Un párrafo largo: la primera frase a la vista y el resto en «Ver más»,
-  // que se abre ahí mismo (no tapa nada ni frena la lectura).
+  // Un párrafo: siempre completo. Si es largo se parte en dos por una frase,
+  // para que respire (antes el resto se escondía en «Ver más»).
   function parrafo(t){
-    // A la vista, frases completas hasta pasar un poco más de la mitad del
-    // texto; el resto en «Ver más». Si lo que quedaría oculto es corto, va todo.
-    var txt = String(t || '');
-    var fr = txt.match(/[^.]+\.(\s+|$)|[^.]+$/g) || [txt];
-    if (txt.length < 170 || fr.length < 2) return '<p>' + esc(txt) + '</p>';
-    var vis = '', i = 0;
-    while (i < fr.length && (vis.length < txt.length * 0.55 || !vis)) vis += fr[i++];
-    var resto = fr.slice(i).join('').trim();
-    if (resto.length < 70) return '<p>' + esc(txt) + '</p>';
-    return '<p>' + esc(vis.trim()) + '</p><details class="vermas"><summary>Ver más</summary><p>' + esc(resto) + '</p></details>';
+    var txt = String(t || ''), fr = txt.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g) || [txt];
+    if (txt.length < 230 || fr.length < 2) return '<p>' + esc(txt) + '</p>';
+    var a = '', i = 0;
+    while (i < fr.length - 1 && (!a || a.length + fr[i].length / 2 < txt.length / 2)) a += fr[i++];
+    return '<p>' + esc(a.trim()) + '</p><p>' + esc(fr.slice(i).join('').trim()) + '</p>';
   }
   // Una pregunta de situación (la de la mitad y la del final): toca una
   // respuesta, ve por qué y el coach ve en el CRM si quedó una confusión.
@@ -18292,24 +18287,6 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + (peso ? '' : '<div class="pista">Escribe tu peso y te digo tu número.</div>') + '</div>';
   }
   function tarjeta(clase, k, cuerpo){ return '<div class="sec ' + clase + '" data-sec>' + (k ? '<div class="k">' + esc(k) + '</div>' : '') + cuerpo + '</div>'; }
-  // ── Los 4 capítulos (igual orden y color en todas las cápsulas) ──
-  // [nombre corto, título, color, suave, texto sobre suave, texto sobre color]
-  // Un solo color de paso (dic 2026): cada capítulo tenía el suyo y dentro de
-  // Aprendizaje el azul, el verde y el naranja no querían decir nada. Amarillo =
-  // dónde vas; el resto, en tinta.
-  var PILARES = [
-    ['Para qué', 'Para qué te sirve', '#F2C94C', '#FFF3CC', '#7A5500', '#1F1F1F'],
-    ['Entiende', 'Entiende cómo funciona', '#F2C94C', '#FFF3CC', '#7A5500', '#1F1F1F'],
-    ['Aplica', 'De entender a hacer', '#F2C94C', '#FFF3CC', '#7A5500', '#1F1F1F'],
-    ['Comprueba', 'Comprueba que te quedó', '#F2C94C', '#FFF3CC', '#7A5500', '#1F1F1F']
-  ];
-  var pilarVars = function(k){ var p = PILARES[k]; return '--pc:' + p[2] + ';--ps:' + p[3] + ';--pt:' + p[4] + ';--pf:' + p[5]; };
-  function apertura(k){
-    return '<div class="capi" data-capi="' + k + '" style="' + pilarVars(k) + '"><i>' + (k + 1) + '</i><div><span>Capítulo ' + (k + 1) + '</span><h2>' + PILARES[k][1] + '</h2></div></div>';
-  }
-  function pasosHTML(){
-    return '<div class="steps">' + PILARES.map(function(p, k){ return '<button type="button" data-paso="' + k + '" style="' + pilarVars(k) + '"><b>' + (k + 1) + '</b>' + p[0] + '</button>'; }).join('') + '</div>';
-  }
   // Cada macro con el color que tiene en la app: proteína naranja, carbohidrato amarillo, grasa verde aguacate.
   function macro(k){
     var s = String(k || '').toLowerCase();
@@ -18322,12 +18299,12 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   // Un tema del capítulo 2, estilo revista: rótulo, título, número grande y,
   // cuando aplica, la franja de «Tu número» a lo ancho.
   function tema3(s, t, x, i){
-    var partes = s.k ? s.k.split(' · ') : [], m = macro(s.k) || { c: '#3C7BD6', f: '#FFFFFF', t: '#24579F' };
+    var partes = s.k ? s.k.split(' · ') : [], m = macro(s.k) || { c: '#F2C94C', f: '#1F1F1F', t: '#7A5500' };
     var out = '<div class="tema" style="--mc:' + m.c + ';--mf:' + m.f + ';--mt:' + m.t + '">';
-    if (partes.length > 1) out += '<div class="rot"><i></i>' + esc(partes[0]) + '</div><h3>' + esc(mayus(partes.slice(1).join(' · '))) + '</h3>';
+    if (partes.length > 1) out += '<div class="rot">' + esc(partes[0]) + '</div><h3>' + esc(mayus(partes.slice(1).join(' · '))) + '</h3>';
     else if (s.k) out += '<h3>' + esc(s.k) + '</h3>';
-    // Los dibujos del capítulo 2 van en su azul.
-    out += seccion(Object.assign({}, s, { k: null }), ['#9CC0F0', '#3C7BD6', '#24579F'], '');
+    // Los dibujos: grafito y el amarillo de la marca.
+    out += seccion(Object.assign({}, s, { k: null }), ['#F2C94C', '#1F1F1F', '#7A5500'], '');
     if (x.tuyo && x.tuyo[i]) out += tuyoHTML(x.tuyo[i]);
     if (s.barras && TUCASO[lecId]) out += '<div class="tucaso" data-tucaso hidden>' + TUCASO[lecId]() + '</div>';
     if (x.comida && x.comida.en === i) out += '<div class="comida-c"><div class="k">' + esc(x.comida.t) + '</div><div class="comida">' + x.comida.items.map(function(z){ return '<div><b>' + esc(z.t) + '</b>' + esc(z.d) + '</div>'; }).join('') + '</div>' + (x.comida.pie ? '<p class="pie">' + esc(x.comida.pie) + '</p>' : '') + '</div>';
@@ -18580,30 +18557,24 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     lecId = c.id;
     var h = H[c.id], x = X[c.id] || {}, t = tema(c), P = h.pantallas, i0 = 0;
     var deTema = CAPSULAS.filter(function(y){ return catNorm(y.cat) === catNorm(c.cat); }), num = deTema.indexOf(c) + 1;
-    var hecho = aplicaDe(c.id);
-    var out = '<div class="hoja v3">'
-      // La barra que queda fija al bajar (aparece al pasar los capítulos de arriba).
-      + '<div class="tope"><div class="tope-in"><div class="fila"><button type="button" class="volver-f">‹ Cápsulas</button><span class="t">' + esc(c.title) + '</span></div>' + pasosHTML() + '</div></div>'
-      + '<div class="hero"><img src="' + (window.emPortadaEspera && window.emPortadaEspera(c.id) ? window.EM_VACIA : 'capsulas/portadas/' + esc(window.emPortada ? window.emPortada(c.id) : c.id) + '.jpg?v=20261202b') + '" alt=""><button type="button" class="volver">‹ Cápsulas</button></div>'
-      + '<div class="cat">' + esc(catNorm(c.cat)) + (num ? ' · cápsula ' + num : '') + ' · ' + esc(meta(c).replace(' de lectura', '')) + '</div>'
-      + '<h1>' + esc(c.title) + '</h1>' + (h.sub ? '<div class="sub">' + esc(h.sub) + '</div>' : '')
-      + (x.resumen ? '<div class="resumen30"><div class="k">En 30 segundos</div><ol>' + x.resumen.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '')
-      + '<div class="paso3" data-paso3>' + pasoHTML(c) + '</div>'
-      + '<div class="prof3-k" data-prof3>Para profundizar</div>'
-      + '<div class="pasos-ini">' + pasosHTML() + '</div>';
-    // 1 · Para qué te sirve.
-    out += apertura(0);
-    if (x.logro) out += '<ul class="logro3">' + x.logro.map(function(l){ return '<li><b></b>' + esc(l) + '</li>'; }).join('') + '</ul>';
-    if (x.tesuena) out += '<div class="cita3"><div class="k">¿Te suena?</div><q>' + esc(x.tesuena.cita) + '</q><p>' + esc(x.tesuena.p) + '</p></div>';
-    // 2 · Entiende cómo funciona.
-    out += apertura(1);
+    // COMO UNA CLASE CORTA (dic 2026): la duda, la idea, la explicación
+    // completa (nada escondido en «Ver más»), su caso, cuándo cambia, el error
+    // común, cómo se aplica, lo que se lleva y su paso. Cada idea sale UNA vez:
+    // antes el resumen, los capítulos y el «Hazlo hoy» decían lo mismo tres veces.
+    var out = '<div class="hoja v3 v4">'
+      + '<div class="tope"><div class="tope-in"><div class="fila"><button type="button" class="volver-f">‹ Cápsulas</button><span class="t">' + esc(c.title) + '</span></div><div class="prog"><i></i></div></div></div>'
+      + '<div class="hero"><img src="' + (window.emPortadaEspera && window.emPortadaEspera(c.id) ? window.EM_VACIA : 'capsulas/portadas/' + esc(window.emPortada ? window.emPortada(c.id) : c.id) + '.jpg?v=20261202b') + '" alt=""><button type="button" class="volver">‹ Cápsulas</button>'
+      + '<div class="hero-t"><span>' + esc(catNorm(c.cat)) + ', ' + esc(meta(c).replace(' de lectura', '')) + '</span><h1>' + esc(c.title) + '</h1></div></div>';
+    // La duda con la que llega y la idea que la responde.
     if (P[0] && P[0].k === 'La idea') {
       i0 = 1;
       var I = P[0];
-      out += '<div class="idea3"><div class="k">La idea</div>' + (I.h ? '<p class="st">' + esc(I.h) + '</p>' : '')
+      out += '<div class="idea3">' + (x.tesuena ? '<q>' + esc(x.tesuena.cita) + '</q><p>' + esc(x.tesuena.p) + '</p>' : '')
+        + (I.h ? '<h2 class="st">' + esc(I.h) + '</h2>' : '')
         + (I.n ? '<div class="n"><b>' + esc(I.n) + '</b>' + (I.nl ? '<span>' + esc(I.nl) + '</span>' : '') + '</div>' : '')
+        + (I.p ? parrafo(I.p) : '')
         + (x.comp ? '<div class="comp">' + x.comp.map(function(z){ return '<div' + (z.fuerte ? ' class="fuerte"' : '') + '><b>' + esc(z.t) + '</b><span>' + esc(z.v) + '</span></div>'; }).join('') + '</div>' : '')
-        + (I.p ? '<p>' + esc(I.p) + '</p>' : '') + (x.compPie ? '<p>' + esc(x.compPie) + '</p>' : '') + '</div>';
+        + (x.compPie ? '<p>' + esc(x.compPie) + '</p>' : '') + '</div>';
     }
     var regla = null, lista = null;
     P.forEach(function(s, i){
@@ -18612,63 +18583,31 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (s.lista) { lista = s; return; }
       out += tema3(s, t, x, i);
     });
-    if (x.criterio) out += '<div class="crit3"><div class="k">Criterio de coach</div><p>' + rico(x.criterio) + '</p></div>';
-    if (x.mito) out += '<div class="mito3"><div class="k">Error común</div><div class="cree"><span>Se cree</span><s>' + esc(x.mito.cree) + '</s></div><div class="real"><span>En realidad</span><p>' + esc(x.mito.real) + '</p></div></div>';
-    // 3 · De entender a hacer.
-    if (x.hoy || lista) {
-      out += apertura(2);
-      // Solo para leer: lo único que se toca está en «Comprueba que te quedó».
-      if (x.hoy) out += '<div class="hoy3"><div class="k">Hazlo hoy · 2 minutos</div><p class="l">' + esc(x.hoy.t) + '</p><p>' + esc(x.hoy.p) + '</p></div>';
-      if (lista) out += '<div class="sem3"><div class="cab"><div><div class="k">Esta semana</div><h3>' + esc(lista.k || 'Cómo lo aplicas') + '</h3></div></div><ul class="lista3">'
-        + lista.lista.map(function(l){ return '<li><b></b><span>' + esc(l) + '</span></li>'; }).join('') + '</ul></div>';
-    }
-    // 4 · Comprueba que te quedó.
-    out += apertura(3);
-    // Las dos preguntas juntas: es lo único interactivo de la cápsula.
-    var nPreg = (x.caso2 ? 1 : 0) + (x.caso ? 1 : 0);
-    if (x.caso2) out += casoHTML(x.caso2, 2, nPreg > 1 ? 'Pregunta 1 de 2' : 'Comprueba');
-    if (x.caso) out += casoHTML(x.caso, 1, nPreg > 1 ? 'Pregunta 2 de 2' : 'Comprueba');
-    // Sin preguntas abiertas: el cliente no escribe nada en la cápsula.
-    if (regla) out += '<div class="regla" data-fin>' + esc(regla.regla[0]) + '<span>' + esc(regla.regla[1]) + '</span></div>';
-    // Para profundizar: el capítulo de la guía que amplía esta cápsula.
-    // Opcional: la cápsula es el mínimo; la guía, para quien quiere más.
+    // El criterio: cada caso en su párrafo (en los datos van seguidos y en negrita).
+    if (x.criterio) out += '<div class="tema crit4"><h3>Depende de tu caso</h3>' + (x.criterio.match(/\*\*[^*]+\*\*[^*]*|^[^*]+/g) || [x.criterio]).map(function(z){ return z.trim(); }).filter(Boolean).map(function(z){ return '<p>' + rico(z) + '</p>'; }).join('') + '</div>';
+    if (x.mito) out += '<div class="tema mito4"><h3>El error más común</h3><p class="cree">Creer que: «' + esc(x.mito.cree) + '»</p><p class="real">' + esc(x.mito.real) + '</p></div>';
+    if (lista) out += '<div class="tema ap4"><h3>' + esc(lista.k || 'Cómo lo aplicas') + '</h3><ol class="ap">' + lista.lista.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ol></div>';
+    // Lo que se lleva: la regla en grande y las ideas del resumen.
+    out += '<div class="lleva" data-fin><h3>Llévate esto</h3>' + (regla ? '<p class="gr">' + esc(regla.regla[0]) + ' ' + esc(regla.regla[1]) + '</p>' : '')
+      + (x.resumen ? '<ul>' + x.resumen.map(function(z){ return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    out += '<div class="paso3" data-paso3>' + pasoHTML(c) + '</div>';
+    // Para quien quiera medirse: cerrado y opcional. Solo se toca, no se escribe.
+    if (x.caso2 || x.caso) out += '<details class="prueba4"><summary>Ponte a prueba <span>Opcional</span></summary>'
+      + (x.caso2 ? casoHTML(x.caso2, 2, ' ') : '') + (x.caso ? casoHTML(x.caso, 1, ' ') : '') + '</details>';
     var gd = GUIA_DE[c.id];
-    if (gd) out += '<button type="button" class="aguia" data-guia="' + esc(gd[0]) + '"><div class="k">Para profundizar · opcional</div><span class="fila"><span><b>' + esc(gd[1]) + '</b><span>Guía de alimentación</span></span><i class="chev"></i></span></button>';
+    if (gd) out += '<button type="button" class="aguia" data-guia="' + esc(gd[0]) + '"><div class="k">Para profundizar</div><span class="fila"><span><b>' + esc(gd[1]) + '</b><span>Guía de alimentación</span></span><i class="chev"></i></span></button>';
     var sig = x.sigue && CAPSULAS.find(function(y){ return y.id === x.sigue; });
-    if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(sig.id) : sig.id) + '.jpg?v=20261202b" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ' · ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
+    if (sig) out += '<button type="button" class="sigue" data-sigue="' + esc(sig.id) + '"><div class="k">Sigue con</div><span class="fila"><img src="capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(sig.id) : sig.id) + '.jpg?v=20261202b" alt="" loading="lazy"><span><b>' + esc(sig.title) + '</b><span>' + esc(catNorm(sig.cat)) + ', ' + esc(meta(sig).replace(' de lectura', '')) + '</span></span><i class="chev"></i></span></button>';
     if (regla && regla.fuente) out += '<div class="fuente">Fuentes: ' + esc(regla.fuente) + '</div>';
     var leida = capGetRead().indexOf(c.id) !== -1;
     return out + '<div class="botones"><button type="button" class="listo">' + (leida ? 'Listo' : 'Marcar como leída') + '</button></div></div>';
   }
-  // Los capítulos: cuál va leyendo (barra de arriba), saltar a uno, y la barra
-  // fija que aparece al bajar. También «Ya lo revisé» y lo de esta semana.
-  function activarCapitulos(c){
-    var caps = [].slice.call(caja.querySelectorAll('[data-capi]')), tope = caja.querySelector('.tope'), ini = caja.querySelector('.pasos-ini');
-    var botones = [].slice.call(caja.querySelectorAll('[data-paso]'));
-    var marcar = function(){
-      var alto = 132, cur = 0;
-      caps.forEach(function(el){ if (el.getBoundingClientRect().top <= alto + 40) cur = +el.getAttribute('data-capi'); });
-      if (caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4) cur = 3;
-      botones.forEach(function(b){ var k = +b.getAttribute('data-paso'); b.classList.toggle('on', k === cur); b.classList.toggle('ya', k < cur); b.querySelector('b').textContent = k < cur ? '✓' : String(k + 1); });
-      if (tope && ini) tope.classList.toggle('pegada', ini.getBoundingClientRect().bottom < 8);
-    };
+  // La barra fija (volver, título y avance) aparece al pasar la foto.
+  function activarCapitulos(){
+    var tope = caja.querySelector('.tope'), hero = caja.querySelector('.hero');
+    var marcar = function(){ if (tope && hero) tope.classList.toggle('pegada', hero.getBoundingClientRect().bottom < 60); };
     caja._capitulos = marcar;
-    botones.forEach(function(b){ b.addEventListener('click', function(){
-      var el = caja.querySelector('[data-capi="' + b.getAttribute('data-paso') + '"]');
-      if (el) caja.scrollTo({ top: Math.max(0, caja.scrollTop + el.getBoundingClientRect().top - 124), behavior: 'smooth' });
-    }); });
     var vf = caja.querySelector('.volver-f'); if (vf) vf.addEventListener('click', cerrar);
-    var hoy = caja.querySelector('.hoy3 .hecho');
-    if (hoy) hoy.addEventListener('click', function(){
-      var v = aplicaDe(c.id); v.hoy = !v.hoy; aplicaGuardar(c.id, v);
-      hoy.classList.toggle('si', v.hoy); hoy.textContent = v.hoy ? '✓ Revisado' : 'Ya lo revisé';
-    });
-    caja.querySelectorAll('.sem3 .todo li').forEach(function(li){ li.addEventListener('click', function(){
-      var v = aplicaDe(c.id), k = +li.getAttribute('data-i'), p = v.l.indexOf(k);
-      if (p === -1) v.l.push(k); else v.l.splice(p, 1);
-      aplicaGuardar(c.id, v); li.classList.toggle('si', p === -1);
-      var ct = caja.querySelector('.sem3 .cont'); if (ct) ct.textContent = v.l.length + ' de ' + caja.querySelectorAll('.sem3 .todo li').length;
-    }); });
     marcar();
   }
   // La pregunta abierta sale solo si el coach la incluyó al enviarla
@@ -18850,6 +18789,16 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
     return '<img src="' + esc(th) + '" alt="" loading="lazy" onerror="' + fb + '">';
   };
   var play = '<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .7.8 1.1 1.4.7l11.6-7.4c.5-.3.5-1.1 0-1.4L8.4 3.9C7.8 3.5 7 3.9 7 4.6z" fill="currentColor"/></svg>';
+  // Cada video con su portada de la marca: la foto del tema y el título encima.
+  // (Las miniaturas de YouTube eran 30 estilos distintos.) Si la portada no
+  // está, sale la de YouTube.
+  var poster = function(p, visto, viendo){
+    var v = visto.indexOf(p.id) !== -1, en = !v && viendo.indexOf(p.id) !== -1, yt = podThumb(p) || '';
+    var ingles = /ingl[eé]s/i.test(p.show || ''), quien = String(p.show || '').replace(/\s*·\s*en ingl[eé]s/i, '');
+    return '<button type="button" class="v2-pod-item v5' + (v ? ' visto' : '') + '" data-video="' + esc(p.id) + '" onclick="podOpen(' + PODCASTS.indexOf(p) + ')"><span class="arte"><img src="podcast/portadas/' + esc(p.id) + '.jpg" alt="" loading="lazy" onerror="' + (yt ? 'this.onerror=null;this.src=\'' + esc(yt) + '\'' : 'this.remove()') + '">'
+      + '<span class="play" aria-hidden="true">' + play + '</span>' + (v ? '<span class="est">✓ Visto</span>' : en ? '<span class="est">A medias</span>' : p.nuevo ? '<span class="est">Nuevo</span>' : '')
+      + '<b>' + esc(p.title) + '</b></span><span class="s">' + esc(quien) + '</span>' + (ingles || p.dur ? '<span class="s2">' + esc([ingles ? 'En inglés' : '', p.dur].filter(Boolean).join(', ')) + '</span>' : '') + '</button>';
+  };
   window.podRender = function(){
     var list = document.getElementById('pod-list');
     if (!list) return;
@@ -18887,12 +18836,8 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
     if (enPrueba && (qv || catSel)) {
       var hits = PODCASTS.filter(coincideV);
       if (document.documentElement.classList.contains('em-l25')) hits = hits.slice().sort(function(a, b){ return (visto.indexOf(a.id) !== -1 ? 1 : 0) - (visto.indexOf(b.id) !== -1 ? 1 : 0); });
-      html += hits.length ? '<div class="v2-pod-sec">' + (catSel ? esc(catSel) : 'Resultados') + '<span>' + hits.length + '</span></div><div class="v2-pod-est">' + hits.map(function(p){
-        var i = PODCASTS.indexOf(p), v = visto.indexOf(p.id) !== -1, en = !v && viendo.indexOf(p.id) !== -1;
-        return '<button type="button" class="v2-pod-item' + (v ? ' visto' : '') + '" onclick="podOpen(' + i + ')"><span class="arte">' + arte(p) + '<span class="play" aria-hidden="true">' + play + '</span>'
-          + (p.dur ? '<span class="dur">' + esc(p.dur) + '</span>' : '')
-          + (v ? '<span class="est">✓ Visto</span>' : en ? '<span class="est">A medias</span>' : p.nuevo ? '<span class="est">Nuevo</span>' : '')
-          + '</span><b>' + esc(p.title) + '</b><span class="s">' + esc([p.show, p.dur].filter(Boolean).join(' · ')) + '</span></button>';
+      html += hits.length ? '<div class="v2-pod-sec">' + (catSel ? esc(catSel) : 'Resultados') + '<span>' + hits.length + '</span></div><div class="v2-pod-est rejilla">' + hits.map(function(p){
+        return poster(p, visto, viendo);
       }).join('') + '</div>' : '<div class="v2-cap-nada">Nada con «' + esc(qv) + '» en los videos.</div>';
       list.innerHTML = html; return;
     }
@@ -18919,12 +18864,8 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
       var de = PODCASTS.filter(function(p){ return catNorm(p.cat) === cat; });
       // Lote 28 (solo Mauro): primero lo que falta por ver; lo visto, al final.
       if (document.documentElement.classList.contains('em-l25')) de = de.slice().sort(function(a, b){ return (visto.indexOf(a.id) !== -1 ? 1 : 0) - (visto.indexOf(b.id) !== -1 ? 1 : 0); });
-      html += '<div class="v2-pod-sec">' + esc(cat) + '<span>' + de.length + '</span></div><div class="v2-pod-est">' + de.map(function(p){
-        var i = PODCASTS.indexOf(p), v = visto.indexOf(p.id) !== -1, en = !v && viendo.indexOf(p.id) !== -1;
-        return '<button type="button" class="v2-pod-item' + (v ? ' visto' : '') + '" onclick="podOpen(' + i + ')"><span class="arte">' + arte(p) + '<span class="play" aria-hidden="true">' + play + '</span>'
-          + (p.dur ? '<span class="dur">' + esc(p.dur) + '</span>' : '')
-          + (v ? '<span class="est">✓ Visto</span>' : en ? '<span class="est">A medias</span>' : p.nuevo ? '<span class="est">Nuevo</span>' : '')
-          + '</span><b>' + esc(p.title) + '</b><span class="s">' + esc([p.show, p.dur].filter(Boolean).join(' · ')) + '</span></button>';
+      html += '<div class="v2-pod-sec">' + esc(cat) + (de.length > 2 && enPrueba ? '<button type="button" class="v2-pod-todos" data-ver-tema="' + esc(cat) + '" onclick="window._podCat=this.getAttribute(\'data-ver-tema\');window.podRender();window.scrollTo(0,0)">Ver los ' + de.length + '</button>' : '<span>' + de.length + '</span>') + '</div><div class="v2-pod-est">' + de.map(function(p){
+        return poster(p, visto, viendo);
       }).join('') + '</div>';
     });
     list.innerHTML = html;
@@ -18945,6 +18886,80 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
   document.head.appendChild(s);
 })();
 </script>
+<style>
+/* ══ LA CÁPSULA, COMO UNA CLASE CORTA (dic 2026) ══════════════════════════
+   Una sola columna de lectura, sin capítulos ni cajas alrededor del texto.
+   Las cajas quedan solo para lo que se toca y para los tres momentos que
+   cierran: tu caso, lo que te llevas y tu paso. Amarillo = lo importante. */
+.v2-lec .v3.v4 { font-size:17px; }
+.v2-lec .v3.v4 .hero { height:clamp(260px, 76vw, 360px) !important; }
+.v2-lec .v3.v4 .hero::after { height:78%; background:linear-gradient(180deg, rgba(18,16,14,0), rgba(18,16,14,.86)); }
+.v2-lec .v3.v4 .hero-t { position:absolute; z-index:2; left:20px; right:20px; bottom:20px; color:#fff; }
+.v2-lec .v3.v4 .hero-t span { font-size:15px; font-weight:600; color:rgba(255,255,255,.9); }
+.v2-lec .v3.v4 h1 { font-size:34px; font-weight:800; line-height:1.04; margin:5px 0 0; color:#fff; text-wrap:balance; }
+.v2-lec .v3.v4 .tope-in { padding-bottom:10px; background:rgba(247,246,242,.96); box-shadow:0 1px 0 rgba(31,31,31,.07); }
+.v2-lec .v3.v4 .tope .fila .t { color:#1F1F1F; }
+.v2-lec .v3.v4 .tope .prog { height:3px; background:#E4E0D7; border-radius:99px; overflow:hidden; } .v2-lec .v3.v4 .tope .prog i { display:block; height:100%; width:0; background:#F2C94C; }
+.v2-lec .v3.v4 .k { text-transform:none; letter-spacing:0; font-size:14px; font-weight:700; }
+/* La duda y la idea */
+.v2-lec .v3.v4 .idea3 { margin-top:26px; }
+.v2-lec .v3.v4 .idea3 q { quotes:none; display:block; font-size:18px; font-weight:600; line-height:1.36; color:#5F5F64; }
+.v2-lec .v3.v4 .idea3 h2.st { font-size:27px !important; font-weight:800; line-height:1.14 !important; margin:26px 0 0 !important; text-wrap:balance; }
+.v2-lec .v3.v4 .idea3 p, .v2-lec .v3.v4 .tema p, .v2-lec .v3.v4 .tema .sec p { font-size:17px; line-height:1.55; color:#3A3A3C; margin:10px 0 0; }
+.v2-lec .v3.v4 .comp > div { background:#EFEBE3; } .v2-lec .v3.v4 .comp > div.fuerte { background:#FFF3CC; color:#1F1F1F; } .v2-lec .v3.v4 .comp .fuerte span, .v2-lec .v3.v4 .comp span { color:#3A3A3C; font-size:15px; }
+/* Cada tema */
+.v2-lec .v3.v4 .tema { margin-top:36px; }
+.v2-lec .v3.v4 .tema .rot { text-transform:none; letter-spacing:0; font-size:15px; font-weight:700; color:var(--mt); }
+.v2-lec .v3.v4 .tema h3 { font-size:23px; font-weight:800; line-height:1.17; letter-spacing:-.022em; text-wrap:balance; }
+.v2-lec .v3.v4 .tema .sec p.lead { font-size:18px; font-weight:650; line-height:1.42; }
+.v2-lec .v3.v4 .n { align-items:baseline; margin:10px 0 4px; } .v2-lec .v3.v4 .n b, .v2-lec .v3.v4 .tema[style] .n b { font-size:44px; font-weight:800; color:#1F1F1F; } .v2-lec .v3.v4 .n span { font-size:16px; color:#3A3A3C; }
+.v2-lec .v3.v4 .tema .pasos { gap:14px; margin-top:14px; } .v2-lec .v3.v4 .tema .pasos li { font-size:17px; padding-left:20px; position:relative; }
+.v2-lec .v3.v4 .tema .pasos b { display:block; font-weight:700; } .v2-lec .v3.v4 .tema .pasos b::before { position:absolute; left:0; top:8px; width:9px; height:9px; }
+.v2-lec .v3.v4 .tema .pasos li:not(.x)::first-letter { text-transform:none; }
+.v2-lec .v3.v4 .tema .filas div { font-size:16px; padding:13px 0; } .v2-lec .v3.v4 .tema .filas span { font-weight:600; }
+.v2-lec .v3.v4 .bars .bb { background:#E2DDD2; } .v2-lec .v3.v4 .bars .fuerte .bb { background:#F2C94C; } .v2-lec .v3.v4 .bars .bv { font-size:15px; } .v2-lec .v3.v4 .bars .bt, .v2-lec .v3.v4 .bars .bd { font-size:14px; }
+.v2-lec .v3.v4 .tema .cols > div:not(.fuerte), .v2-lec .v3.v4 .tema .escala span:not(.si), .v2-lec .v3.v4 .tema .seg div:not(.fuerte) { background:#EFEBE3; }
+.v2-lec .v3.v4 .cols > div.fuerte, .v2-lec .v3.v4 .escala span.si, .v2-lec .v3.v4 .seg div.fuerte { background:#F2C94C; color:#1F1F1F; }
+.v2-lec .v3.v4 .cols .ct, .v2-lec .v3.v4 .cols .fuerte .ct { text-transform:none; letter-spacing:0; font-size:14px; font-weight:700; color:#4A4A4E; } .v2-lec .v3.v4 .cols .cd, .v2-lec .v3.v4 .cols .fuerte .cd { font-size:14px; color:#3A3A3C; }
+.v2-lec .v3.v4 .desl .lleno { background:#1F1F1F; } .v2-lec .v3.v4 .desl .bola { background:#F2C94C; box-shadow:0 0 0 3px #1F1F1F; }
+.v2-lec .v3.v4 .tuyo { margin:18px 0 0; border-radius:20px; }
+.v2-lec .v3.v4 .tucaso { margin-top:22px; } .v2-lec .v3.v4 .tucaso .k { font-size:15px; color:#24579F; } .v2-lec .v3.v4 .tucaso .tabla .fila.cab { text-transform:none; letter-spacing:0; font-size:14px; }
+/* Depende de tu caso, el error y cómo se aplica */
+.v2-lec .v3.v4 .crit4 b { color:#1F1F1F; font-weight:750; }
+.v2-lec .v3.v4 .mito4 .cree { color:#5F5F64; } .v2-lec .v3.v4 .mito4 .real { font-size:19px; font-weight:700; line-height:1.4; color:#1F1F1F; padding-left:16px; border-left:4px solid #F2C94C; margin-top:14px; }
+.v2-lec .v3.v4 .ap li { font-size:17px; line-height:1.5; padding-left:40px; margin-top:16px; } .v2-lec .v3.v4 .ap li::before { width:27px; height:27px; background:#1F1F1F; color:#fff; font-size:14px; font-weight:750; }
+/* Lo que te llevas y tu paso */
+.v2-lec .v3.v4 .lleva { margin-top:40px; background:#F2C94C; border-radius:26px; padding:22px 20px 24px; color:#1F1F1F; }
+.v2-lec .v3.v4 .lleva h3 { font-size:15px; font-weight:700; margin:0; } .v2-lec .v3.v4 .lleva .gr { font-size:25px; font-weight:800; letter-spacing:-.025em; line-height:1.16; margin:8px 0 0; text-wrap:balance; }
+.v2-lec .v3.v4 .lleva ul { list-style:none; margin:18px 0 0; padding:0; display:grid; gap:11px; } .v2-lec .v3.v4 .lleva li { position:relative; padding-left:32px; font-size:16.5px; font-weight:600; line-height:1.38; }
+.v2-lec .v3.v4 .lleva li::before { content:''; position:absolute; left:0; top:0; width:22px; height:22px; border-radius:99px; background:#1F1F1F; } .v2-lec .v3.v4 .lleva li::after { content:''; position:absolute; left:6.5px; top:7px; width:8.5px; height:4.5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg); }
+.v2-lec .v3.v4 .paso3 { margin:14px 0 0; border-radius:26px; padding:22px 20px; background:#1F1F1F; } .v2-lec .v3.v4 .paso3 .k { font-size:15px; } .v2-lec .v3.v4 .paso3 .t { font-size:19px; font-weight:700; line-height:1.36; } .v2-lec .v3.v4 .paso3 .dato { font-size:15px; line-height:1.45; }
+.v2-lec .v3.v4 .prueba4 { margin-top:14px; background:#fff; border-radius:20px; border:1.5px solid #DDD6CA; } .v2-lec .v3.v4 .prueba4 summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-height:56px; padding:0 18px; font-size:17px; font-weight:700; } .v2-lec .v3.v4 .prueba4 summary::-webkit-details-marker { display:none; }
+.v2-lec .v3.v4 .prueba4 summary span { font-size:15px; font-weight:500; color:#5F5F64; } .v2-lec .v3.v4 .prueba4 summary::after { content:''; margin-left:auto; width:9px; height:9px; border-right:2px solid #6A6A6F; border-bottom:2px solid #6A6A6F; transform:rotate(45deg) translate(-2px,-2px); transition:transform .2s; } .v2-lec .v3.v4 .prueba4[open] summary::after { transform:rotate(-135deg) translate(-2px,-2px); }
+.v2-lec .v3.v4 .prueba4 .caso[data-caso] { margin:0; padding:6px 18px 20px; background:none; } .v2-lec .v3.v4 .prueba4 .caso .k { display:none; }
+.v2-lec .v3.v4 .sigue .k, .v2-lec .v3.v4 .aguia .k { color:#5F5F64; } .v2-lec .v3.v4 .fuente { font-size:14px; margin-top:22px; }
+@media (prefers-reduced-motion: reduce) { .v2-lec .v3.v4 .prueba4 summary::after { transition:none; } }
+/* ══ VIDEOS: portadas de la marca (dic 2026) ══ */
+html.em-v2 .v2-pod-item.v5 { width:158px; } html.em-v2 .v2-pod-item.v5 .arte { width:158px; aspect-ratio:auto; height:204px; border-radius:20px; background:#3A352E; }
+html.em-v2 .v2-pod-item.v5 .arte::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(18,16,14,.05) 22%, rgba(18,16,14,.84) 86%); }
+html.em-v2 .v2-pod-item.v5 .play { left:auto; right:10px; top:10px; width:34px; height:34px; margin:0; z-index:2; } html.em-v2 .v2-pod-item.v5 .play svg { width:13px; height:13px; }
+html.em-v2 .v2-pod-item.v5 b { position:absolute; z-index:2; left:13px; right:12px; bottom:13px; margin:0; color:#fff !important; font-size:16px; line-height:1.17; letter-spacing:-.015em; -webkit-line-clamp:5; }
+html.em-v2 .v2-pod-item.v5 .s, html.em-v2 .v2-pod-item.v5 .s2 { display:block; font-size:14px; line-height:1.3; color:#3A3A3C; margin-top:8px; white-space:normal; } html.em-v2 .v2-pod-item.v5 .s2 { color:#5F5F64; margin-top:1px; }
+html.em-v2 .v2-pod-item.v5 .est { z-index:2; font-size:13px; left:10px; top:13px; } html.em-v2 .v2-pod-item.v5.visto .arte { opacity:1; }
+html.em-v2 .v2-pod-est.rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:18px 14px; overflow:visible; margin:0; padding:2px 0 10px; } html.em-v2 .v2-pod-est.rejilla .v5, html.em-v2 .v2-pod-est.rejilla .v5 .arte { width:100%; }
+html.em-v2 .v2-pod-todos { border:0; background:none; padding:10px 0 10px 12px; margin:-10px 0; font:inherit; font-size:15px; font-weight:650; letter-spacing:0; color:#2F6CC4; cursor:pointer; min-height:44px; } html.em-v2 .v2-pod-todos::after { content:' ›'; }
+/* ══ LA LISTA: la recomendada en una fila y las demás más bajitas ═════════
+   Antes la recomendada llenaba la pantalla y no se veía ninguna otra. */
+html.em-v2 .v2-parati .pt, html.em-v2 .v2-parati .pt.coach { display:grid; grid-template-columns:104px 1fr; gap:0; align-items:stretch; padding:0; border-radius:20px; overflow:hidden; }
+html.em-v2 .v2-parati .pt { position:relative; } html.em-v2 .v2-parati .pt img, html.em-v2 .v2-parati .pt.coach img { position:absolute; left:0; top:0; width:104px; height:100%; border-radius:0; object-fit:cover; }
+html.em-v2 .v2-parati .pt > span, html.em-v2 .v2-parati .pt.coach > span { display:block; grid-column:2; padding:13px 14px; min-width:0; }
+html.em-v2 .v2-parati .de { font-size:14px; font-weight:700; color:#A24F0E; } html.em-v2 .v2-parati .t, html.em-v2 .v2-parati .pt.coach .t { font-size:17px; font-weight:750; letter-spacing:-.01em; line-height:1.2; }
+html.em-v2 .v2-parati .p, html.em-v2 .v2-parati .m, html.em-v2 .v2-parati .pt.coach .p, html.em-v2 .v2-parati .pt.coach .m { font-size:14px; line-height:1.36; color:#5F5F64; font-style:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+html.em-v2 .v2-parati .leer, html.em-v2 .v2-parati .pt.coach .leer { display:inline-block; width:auto; margin-top:6px; padding:0; background:none; border-radius:0; font-size:15px; font-weight:650; color:#2F6CC4; text-align:left; } html.em-v2 .v2-parati .leer::after { content:' ›'; }
+html.em-v2 .v2-busca-fila > label { min-width:0; } html.em-v2 .v2-busca-fila input { min-width:0; width:100%; }
+html.em-v2 .v2-lista { gap:10px; } html.em-v2 .v2-lista-fila { min-height:84px; } html.em-v2 .v2-lista-fila .ico { width:96px; } html.em-v2 .v2-lista-fila .txt { padding:11px 14px; }
+html.em-v2 .v2-lista-fila .s { display:none; } html.em-v2 .v2-lista-fila .m { margin-top:5px; font-size:14px; }
+</style>
 <style>
 /* ══ APRENDIZAJE, IGUAL QUE EL RESTO DE LA APP (dic 2026) ══════════════════
    Los colores y medidas salen de las variables que manda la app
