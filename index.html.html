@@ -18493,10 +18493,10 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (!p) return '';
     var comp = leerMapa(COMP_KEY)[c.id], duda = leerMapa(DUDA_KEY)[c.id];
     var pie = comp
-      ? '<p class="hecho">✓ Te comprometiste: «' + esc(comp.t) + '». Tu coach ya lo sabe.</p>'
+      ? '<p class="hecho">✓ Te comprometiste: «' + esc(comp.t) + '». Tu coach lo puede ver.</p>'
       : '<div class="bts"><button type="button" class="si" data-paso-si>Lo voy a hacer</button><button type="button" class="duda" data-paso-duda>No me quedó claro</button></div>';
     // Sin escribir nada: un toque y el coach se lo explica.
-    var dudaH = duda ? '<p class="hecho">Le avisaste a tu coach que no te quedó claro. Te lo explica pronto.</p>'
+    var dudaH = duda ? '<p class="hecho">Le llegó a tu coach que no te quedó claro.</p>'
       : '<p class="estado" data-duda-estado hidden></p>';
     return '<div class="k">Tu paso esta semana</div><p class="t">' + p.t + '</p>' + (p.dato ? '<p class="dato">' + esc(p.dato) + '</p>' : '') + pie + dudaH;
   }
