@@ -12,7 +12,7 @@
   var L = window.CAPSULAS_DATA = window.CAPSULAS_DATA || [];
   function nueva(c, h, x) {
     if (!L.some(function (y) { return y.id === c.id; })) {
-      c.file = 'capsulas/portadas/' + c.id + '.jpg'; c.nuevo = true; L.push(c);
+      c.file = 'capsulas/portadas/' + c.id + '.jpg'; L.push(c);
     }
     H[c.id] = h; X[c.id] = x;
   }

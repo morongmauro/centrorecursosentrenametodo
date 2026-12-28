@@ -35,7 +35,6 @@
   NUEVAS.forEach(function (c) {
     if (L.some(function (y) { return y.id === c.id; })) return;
     c.file = 'capsulas/portadas/' + c.id + '.jpg';
-    c.nuevo = true;
     L.push(c);
   });
 
