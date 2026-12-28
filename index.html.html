@@ -18975,7 +18975,11 @@ html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo]::after { font-size:15px !i
 html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] i { top:4px; right:auto; left:calc(50% - 33px); }
 html.em-en-app .v2-cab-aro .v2-blob-svg, html.em-en-app .v2-cab-aro .v2-blob::after, html.em-en-app .v2-cab-aro .v2-blob-vd, html.em-en-app .v2-cab-aro .v2-blob-d { display:none !important; }
 /* Sin el punto blanco de la punta, igual que en la app. */
+/* La punta lleva el punto amarillo de la pesa rusa de la marca (como los aros
+   de la app: 12,2 px sobre un trazo de 7); en cero, donde empieza. */
 html.em-en-app .v2-cab-aro .v2-aro-punta::after { display:none; }
+html.em-en-app .v2-cab-aro .v2-aro .v2-aro-punta::before { left:calc(50% - 6.1px); top:-2.6px; width:12.2px; height:12.2px; background:#F2C94C; }
+html.em-en-app .v2-cab-aro .v2-aro.cero .v2-aro-punta { opacity:1; }
 /* El relleno del aro: blanco sólido por dentro, sin borde ni sombra, igual que en la app. */
 html.em-en-app .v2-cab-aro .v2-blob::before { content:''; position:absolute; left:15.5px; top:15.5px; width:91px; height:91px; border-radius:50%; background:#FFFFFF; }
 /* Lo que se toca, responde. */
