@@ -1,0 +1,66 @@
+/* ── GUÍA DE ALIMENTACIÓN: lista con foto y capítulo por partes (dic 2026) ──
+   Mismo lenguaje que Cápsulas y Recetas: foto a todo el ancho con el título
+   encima, lo esencial primero y cada tema en una parte que se abre. */
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .v2-ind-grupo { margin:22px 4px 8px; font-size:19px; font-weight:800; letter-spacing:-.02em; text-transform:none; color:#1F1F1F; display:flex; justify-content:space-between; align-items:baseline; }
+html.em-v2 #s-guia-alimentacion .v2-ind-grupo small { font-size:14px; font-weight:600; letter-spacing:0; color:#5F5F64; }
+html.em-v2 #s-guia-alimentacion .v2-ind-tarjeta { border-radius:24px; padding:4px 14px; }
+html.em-v2 #s-guia-alimentacion .v2-ind-tarjeta .v2-cap { padding:11px 0; gap:14px; min-height:64px; }
+html.em-v2 #s-guia-alimentacion .v2-ind-tarjeta .v2-cap-txt b { font-size:16px; line-height:1.25; }
+html.em-v2 #s-guia-alimentacion .v2-ind-tarjeta .v2-cap-txt span { font-size:14px; }
+html.em-v2 #s-guia-alimentacion .v2-cap-txt span em { font-style:normal; font-weight:700; color:#A24F0E; }
+.v2-cap-f { flex:none; position:relative; width:64px; height:64px; border-radius:16px; overflow:hidden; background:#EDE6DA; }
+.v2-cap-f img { width:100%; height:100%; object-fit:cover; display:block; }
+.v2-cap-f i { position:absolute; right:4px; bottom:4px; width:22px; height:22px; border-radius:99px; background:#1F1F1F; display:grid; place-items:center; }
+.v2-cap-f i::after { content:''; width:9px; height:5px; margin-top:-2px; border-left:2.2px solid #fff; border-bottom:2.2px solid #fff; transform:rotate(-45deg); }
+
+/* El capítulo */
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b).v2-leyendo .ga-section.gx { padding-top:0 !important; }
+html.em-v2 #s-guia-alimentacion .ga-section.gx::before { display:none !important; }
+html.em-v2 #s-guia-alimentacion .gx > .ga-h1-wrap, html.em-v2 #s-guia-alimentacion .gx > .v2-cap-nav:not(.abajo) { display:none !important; }
+html.em-v2 #s-guia-alimentacion .gx .gx-hero, html.em-v2 #s-guia-alimentacion .gx .gx-hero * { max-width:none; }
+.gx { font-family:'ECM Sans', -apple-system, system-ui, sans-serif; color:#1F1F1F; }
+.gx .gx-tope { position:sticky !important; top:0; z-index:6 !important; height:0; }
+.gx .gx-barra { position:absolute; left:-20px; right:-20px; top:0; padding:calc(10px + env(safe-area-inset-top, 0px)) 20px 0; }
+.gx .gx-fila { display:flex; align-items:center; gap:12px; }
+.gx .gx-volver { flex:none; min-height:44px; padding:0 18px 0 14px; border:0; border-radius:99px; background:#fff; box-shadow:0 4px 14px rgba(31,31,31,.14); font:inherit; font-size:15.5px; font-weight:700; color:#1F1F1F; cursor:pointer; }
+.gx .gx-fila b { flex:1; min-width:0; font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:0; transition:opacity .2s; }
+.gx .gx-prog { height:3px; margin:10px -20px 0; background:transparent; } .gx .gx-prog i { display:block; height:100%; width:0; background:#F2C94C; }
+.gx .gx-tope.pegada .gx-barra { background:rgba(247,246,242,.97); } .gx .gx-tope.pegada .gx-fila b { opacity:1; } .gx .gx-tope.pegada .gx-volver { box-shadow:0 1px 3px rgba(31,31,31,.12); } .gx .gx-tope.pegada .gx-prog { background:#E4E0D7; }
+.gx .gx-hero { position:relative; margin:0 -20px !important; width:calc(100% + 40px) !important; max-width:none !important; box-sizing:border-box; height:clamp(290px, 86vw, 380px); overflow:hidden; background:#5B4A39; border-radius:0 0 28px 28px; }
+.gx .gx-hero img { width:100%; height:100%; object-fit:cover; display:block; }
+.gx .gx-hero::after { content:''; position:absolute; inset:28% 0 0; background:linear-gradient(180deg, rgba(20,17,12,0), rgba(20,17,12,.88)); }
+.gx .gx-t { position:absolute; z-index:2; left:20px; right:20px; bottom:20px; color:#fff; }
+.gx .gx-t span { display:block; font-size:15.5px; font-weight:600; opacity:.94; } .gx .gx-t h2 { margin:5px 0 0; font-size:32px; font-weight:800; line-height:1.05; letter-spacing:-.03em; text-wrap:balance; color:#fff; }
+.gx .gx-sola { padding:calc(76px + env(safe-area-inset-top, 0px)) 0 4px; } .gx .gx-sola h2 { margin:0; font-size:32px; font-weight:800; line-height:1.08; letter-spacing:-.03em; text-wrap:balance; } .gx .gx-sola span { display:block; font-size:15.5px; color:#5F5F64; margin-top:6px; }
+/* Lo esencial y lo que haces desde hoy */
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway { margin:22px 0 0 !important; padding:22px 20px 24px !important; border:0 !important; border-radius:26px !important; box-shadow:none !important; background:#F2C94C !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway.gx-hoy { background:#1F1F1F !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway::before, html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-label { display:none !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-section { margin:0 !important; padding:0 !important; border:0 !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-title { font-family:inherit !important; font-size:21px !important; font-weight:800 !important; letter-spacing:-.02em !important; text-transform:none !important; color:#1F1F1F !important; margin:0 !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-list { list-style:none !important; margin:4px 0 0 !important; padding:0 !important; counter-reset:gx; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-list li { position:static !important; font-size:16.5px !important; font-weight:600 !important; line-height:1.4 !important; color:#1F1F1F !important; margin:0 !important; padding:11px 0 !important; border-top:1px solid rgba(31,31,31,.14) !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-list li:first-child { border-top:0 !important; } html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-list li:last-child { padding-bottom:0 !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-takeaway-list li::before { display:none !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .gx-hoy .ga-takeaway-title { color:#F2C94C !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .gx-hoy .ga-takeaway-list li { color:#fff !important; border-top-color:rgba(255,255,255,.16) !important; }
+/* Las partes */
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-h2 { font-family:inherit !important; font-size:24px !important; font-weight:800 !important; line-height:1.15 !important; letter-spacing:-.025em !important; color:#1F1F1F !important; -webkit-text-fill-color:#1F1F1F; margin:36px 0 10px !important; padding:0 !important; border:0 !important; text-wrap:balance; }
+html.em-v2 #s-guia-alimentacion .gx .ga-h2::before, html.em-v2 #s-guia-alimentacion .gx .ga-h2::after, html.em-v2 #s-guia-alimentacion .gx .ga-h3::before, html.em-v2 #s-guia-alimentacion .gx .ga-h3::after { display:none !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-caption { font-size:15.5px !important; font-style:normal !important; font-weight:600 !important; text-align:left !important; color:#5F5F64 !important; margin:18px 0 8px !important; }
+.gx .gx-ficha { background:#fff; border-radius:22px; margin-top:8px; box-shadow:0 1px 2px rgba(40,40,30,.04), 0 6px 18px rgba(60,60,40,.05); }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .gx-ficha > .ga-h3 { margin:0 !important; padding:0 !important; font-size:17.5px !important; font-weight:750 !important; letter-spacing:-.015em !important; line-height:1.25 !important; color:#1F1F1F !important; }
+.gx .gx-ficha > .ga-h3 button { display:flex; align-items:center; gap:12px; width:100%; min-height:66px; padding:13px 18px; border:0; background:none; font:inherit; letter-spacing:inherit; text-align:left; color:inherit; cursor:pointer; }
+.gx .gx-ficha > .ga-h3 button > span { flex:1; min-width:0; } .gx .gx-ficha > .ga-h3 small { display:block; margin-top:3px; font-size:14.5px; font-weight:500; letter-spacing:0; line-height:1.3; color:#5F5F64; }
+.gx .gx-ficha > .ga-h3 svg { flex:none; transition:transform .25s; } .gx .gx-ficha.abierta > .ga-h3 svg { transform:rotate(180deg); }
+.gx .gx-cuerpo { display:none; padding:0 18px 18px; } .gx .gx-ficha.abierta > .gx-cuerpo { display:block; animation:gxAbre .28s ease both; }
+@keyframes gxAbre { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } } @media (prefers-reduced-motion:reduce) { .gx .gx-ficha.abierta > .gx-cuerpo { animation:none; } }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-p, html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-list > li { font-size:17px !important; line-height:1.55 !important; color:#3A3A3C !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-p { margin:0 0 13px !important; } html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-p.gx-sub { font-size:18.5px !important; line-height:1.25 !important; font-weight:800 !important; letter-spacing:-.015em; color:#1F1F1F !important; margin:26px 0 8px !important; } html.em-v2 #s-guia-alimentacion .gx .ga-p.gx-sub strong { font-weight:800 !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .gx-cuerpo > .ga-p.gx-sub:first-child { margin-top:2px !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-list { list-style:none !important; padding:0 !important; margin:0 0 15px !important; }
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-list > li { position:relative; padding:0 0 0 20px !important; margin:0 0 7px !important; } html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-list > li::before { content:'' !important; position:absolute; left:2px; top:.62em; width:7px; height:7px; border-radius:99px; background:#F2C94C; }
+.gx .gx-sig { display:block; width:100%; min-height:48px; margin-top:8px; padding:11px 16px; border:0; border-radius:99px; background:#F4F1EB; font:inherit; font-size:15.5px; font-weight:700; line-height:1.25; color:#1F1F1F; cursor:pointer; }
+/* El final */
+html.em-v2 #s-guia-alimentacion.screen:not(#_a):not(#_b) .gx .ga-mark-read { display:none !important; }
+html.em-v2 #s-guia-alimentacion .gx .v2-cap-nav.abajo { display:flex; gap:10px; margin:22px 0 10px; } .gx .v2-cap-nav.abajo button { min-height:56px; height:auto; border-radius:99px; font-size:16.5px; font-weight:750; }

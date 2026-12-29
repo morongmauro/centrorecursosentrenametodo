@@ -32,6 +32,7 @@
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="guiaalimentacion.css">
+<link rel="stylesheet" href="guia-lectura.css?v=1">
 <script>
 // MUESTRA (?mt_muestra=1): el coach enseña la app a un interesado con un cliente
 // inventado (Meal Tracker › src/muestra). Aquí nada se guarda ni se registra:
@@ -11759,6 +11760,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 <script src="capsulas/nuevas.js?v=20261228a"></script>
 <script src="capsulas/nuevas2.js?v=20261228a"></script>
 <script src="capsulas/portadas.js?v=20261202b"></script>
+<script src="guia-lectura.js?v=1"></script>
 <script src="podcast/podcasts.js"></script>
 
 <script>
@@ -17358,11 +17360,13 @@ document.addEventListener('keydown', function(e){
     var ind = document.createElement('div');
     ind.className = 'v2-indice';
     var agrupado = document.documentElement.classList.contains('em-l25');
+    // El primero sin leer: si todavía no ha leído nada, no se marca ninguno.
+    var sinLeer = secs.filter(function(s){ return !s.querySelector('.ga-mark-read.read'); }), sigue = sinLeer.length < secs.length ? sinLeer[0] : null;
     var fila = function(s, i, num, titulo){
       var t = s.querySelector('.ga-h1-time'), leido = !!s.querySelector('.ga-mark-read.read');
       return '<button type="button" class="v2-cap' + (leido ? ' leido' : '') + '" data-i="' + i + '">'
-        + '<span class="v2-cap-n">' + (leido ? '✓' : num) + '</span>'
-        + '<span class="v2-cap-txt"><b>' + escH(titulo) + '</b><span>' + escH(t ? t.textContent : '') + (leido ? ' · leído' : '') + '</span></span>'
+        + (window.gaFoto && gaFoto(s) ? '<span class="v2-cap-f"><img src="' + gaFoto(s) + '" alt="" loading="lazy">' + (leido ? '<i></i>' : '') + '</span>' : leido ? '<span class="v2-cap-n">✓</span>' : '')
+        + '<span class="v2-cap-txt"><b>' + escH(titulo) + '</b><span>' + (leido ? 'Leído' : (s === sigue ? '<em>Sigue por aquí</em>, ' : '') + escH(t ? t.textContent : '')) + '</span></span>'
         + '<span class="v2-cap-arr" aria-hidden="true">›</span></button>';
     };
     // Buscador + filtros (como Cápsulas y Videos): por palabra en el título o
@@ -17397,7 +17401,7 @@ document.addEventListener('keydown', function(e){
       var leidos = function(k){ return (grupos[k][1].join('').match(/v2-cap leido/g) || []).length; };
       var cuerpo = grupos.map(function(g, k){
         if (!g[1].length) return '';
-        return '<div class="v2-ind-grupo">' + g[0] + (k === 1 && !qG && !estSel ? ' · ' + leidos(1) + ' de ' + g[1].length : '') + '</div><div class="v2-ind-tarjeta">' + g[1].join('') + '</div>';
+        return '<div class="v2-ind-grupo">' + g[0] + (k === 1 && !qG && !estSel ? '<small>' + leidos(1) + ' de ' + g[1].length + ' leídos</small>' : '') + '</div><div class="v2-ind-tarjeta">' + g[1].join('') + '</div>';
       }).join('');
       ind.innerHTML = buscaHTML + (cuerpo || '<div class="v2-cap-nada">' + (qG ? 'Nada con «' + escH((window._gaBusca || '').trim()) + '».' : 'No hay capítulos con ese filtro.') + '</div>');
     } else ind.innerHTML = buscaHTML + '<h2 class="v2-indice-t">Índice</h2><p class="v2-indice-s">Toca un capítulo para leerlo. Al terminar, márcalo como leído.</p>'
@@ -17423,13 +17427,19 @@ document.addEventListener('keydown', function(e){
         arriba.innerHTML = '<button type="button" class="volver">‹ Índice</button>';
         s.insertBefore(arriba, s.firstChild);
         var abajo = document.createElement('div'); abajo.className = 'v2-cap-nav abajo';
-        abajo.innerHTML = '<button type="button" class="volver">‹ Índice</button>' + (i < secs.length - 1 ? '<button type="button" class="sig">Siguiente capítulo ›</button>' : '');
+        abajo.innerHTML = '<button type="button" class="volver">‹ Índice</button>' + (i < secs.length - 1 ? '<button type="button" class="sig">Siguiente capítulo</button>' : '<button type="button" class="sig fin">Terminar</button>');
         s.appendChild(abajo);
         s.addEventListener('click', function(e){
           if (e.target.closest('.v2-cap-nav .volver')) armarIndiceGuia();
-          else if (e.target.closest('.v2-cap-nav .sig')) abrirCapitulo(i + 1);
+          else if (e.target.closest('.v2-cap-nav .sig, .v2-cap-nav .fin')) {
+            // Pasar al siguiente (o terminar) lo deja como leído.
+            var mk = s.querySelector('.ga-mark-read'); if (mk && !mk.classList.contains('read')) mk.click();
+            if (e.target.closest('.fin')) armarIndiceGuia(); else abrirCapitulo(i + 1);
+          }
         });
+        if (window.gaPreparar) gaPreparar(s, function(){ armarIndiceGuia(); });
       }
+      if (window.gaAbrirBuscado) gaAbrirBuscado(s, qG, llanoG);
       g.classList.add('v2-leyendo');
       try { g.scrollTop = 0; window.scrollTo(0, 0); } catch(e){}
     }
@@ -17464,6 +17474,7 @@ document.addEventListener('keydown', function(e){
     if (i < 0) return false;
     var btn = g.querySelector('.v2-indice .v2-cap[data-i="' + i + '"]');
     if (btn) btn.click();
+    if (window.gaAbrirParte) gaAbrirParte(el);
     if (!el.classList.contains('ga-h1')) setTimeout(function(){
       try { var top = el.getBoundingClientRect().top + (window.scrollY || 0) - 110; window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } catch(e){}
     }, 250);
@@ -18789,15 +18800,23 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
     return '<img src="' + esc(th) + '" alt="" loading="lazy" onerror="' + fb + '">';
   };
   var play = '<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .7.8 1.1 1.4.7l11.6-7.4c.5-.3.5-1.1 0-1.4L8.4 3.9C7.8 3.5 7 3.9 7 4.6z" fill="currentColor"/></svg>';
-  // Cada video con su portada de la marca: la foto del tema y el título encima.
-  // (Las miniaturas de YouTube eran 30 estilos distintos.) Si la portada no
-  // está, sale la de YouTube.
+  // Cada video con SU imagen de YouTube: es lo que deja saber de qué habla
+  // antes de abrirlo. El título va debajo, para no taparla. Si YouTube no
+  // tiene la grande, se usa la mediana; y sin señal, la foto del tema.
+  window.podImgFalla = function(im){
+    var v = im.getAttribute('data-v'), n = Number(im.dataset.n || 0) + 1; im.dataset.n = n;
+    if (n === 1 && v) im.src = 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg';
+    else if (n <= 2) { im.dataset.n = 2; im.src = 'podcast/portadas/' + im.getAttribute('data-id') + '.jpg'; }
+    else im.remove();
+  };
+  // Cuando no existe la grande, YouTube manda un cuadrito gris de 120 px.
+  window.podImgLista = function(im){ if (!im.dataset.n && im.naturalWidth && im.naturalWidth <= 120) podImgFalla(im); };
   var poster = function(p, visto, viendo){
     var v = visto.indexOf(p.id) !== -1, en = !v && viendo.indexOf(p.id) !== -1, yt = podThumb(p) || '';
     var ingles = /ingl[eé]s/i.test(p.show || ''), quien = String(p.show || '').replace(/\s*·\s*en ingl[eé]s/i, '');
-    return '<button type="button" class="v2-pod-item v5' + (v ? ' visto' : '') + '" data-video="' + esc(p.id) + '" onclick="podOpen(' + PODCASTS.indexOf(p) + ')"><span class="arte"><img src="podcast/portadas/' + esc(p.id) + '.jpg" alt="" loading="lazy" onerror="' + (yt ? 'this.onerror=null;this.src=\'' + esc(yt) + '\'' : 'this.remove()') + '">'
-      + '<span class="play" aria-hidden="true">' + play + '</span>' + (v ? '<span class="est">✓ Visto</span>' : en ? '<span class="est">A medias</span>' : p.nuevo ? '<span class="est">Nuevo</span>' : '')
-      + '<b>' + esc(p.title) + '</b></span><span class="s">' + esc(quien) + '</span>' + (ingles || p.dur ? '<span class="s2">' + esc([ingles ? 'En inglés' : '', p.dur].filter(Boolean).join(', ')) + '</span>' : '') + '</button>';
+    return '<button type="button" class="v2-pod-item v6' + (v ? ' visto' : '') + '" data-video="' + esc(p.id) + '" onclick="podOpen(' + PODCASTS.indexOf(p) + ')"><span class="arte"><img src="' + esc(yt || 'podcast/portadas/' + p.id + '.jpg') + '" data-v="' + esc(podVideoId(p) || '') + '" data-id="' + esc(p.id) + '" alt="" loading="lazy" onload="podImgLista(this)" onerror="podImgFalla(this)">'
+      + '<span class="play" aria-hidden="true">' + play + '</span>' + (v ? '<span class="est">✓ Visto</span>' : en ? '<span class="est">A medias</span>' : p.nuevo ? '<span class="est">Nuevo</span>' : '') + '</span>'
+      + '<b>' + esc(p.title) + '</b><span class="s">' + esc(quien) + '</span>' + (ingles || p.dur ? '<span class="s2">' + esc([ingles ? 'En inglés' : '', p.dur].filter(Boolean).join(', ')) + '</span>' : '') + '</button>';
   };
   window.podRender = function(){
     var list = document.getElementById('pod-list');
@@ -18942,13 +18961,13 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
 .v2-lec .v3.v4 .sigue .k, .v2-lec .v3.v4 .aguia .k { color:#5F5F64; } .v2-lec .v3.v4 .fuente { font-size:14px; margin-top:22px; }
 @media (prefers-reduced-motion: reduce) { .v2-lec .v3.v4 .prueba4 summary::after { transition:none; } }
 /* ══ VIDEOS: portadas de la marca (dic 2026) ══ */
-html.em-v2 .v2-pod-item.v5 { width:158px; } html.em-v2 .v2-pod-item.v5 .arte { width:158px; aspect-ratio:auto; height:204px; border-radius:20px; background:#3A352E; }
-html.em-v2 .v2-pod-item.v5 .arte::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(18,16,14,.05) 22%, rgba(18,16,14,.84) 86%); }
-html.em-v2 .v2-pod-item.v5 .play { left:auto; right:10px; top:10px; width:34px; height:34px; margin:0; z-index:2; } html.em-v2 .v2-pod-item.v5 .play svg { width:13px; height:13px; }
-html.em-v2 .v2-pod-item.v5 b { position:absolute; z-index:2; left:13px; right:12px; bottom:13px; margin:0; color:#fff !important; font-size:16px; line-height:1.17; letter-spacing:-.015em; -webkit-line-clamp:5; }
-html.em-v2 .v2-pod-item.v5 .s, html.em-v2 .v2-pod-item.v5 .s2 { display:block; font-size:14px; line-height:1.3; color:#3A3A3C; margin-top:8px; white-space:normal; } html.em-v2 .v2-pod-item.v5 .s2 { color:#5F5F64; margin-top:1px; }
-html.em-v2 .v2-pod-item.v5 .est { z-index:2; font-size:13px; left:10px; top:13px; } html.em-v2 .v2-pod-item.v5.visto .arte { opacity:1; }
-html.em-v2 .v2-pod-est.rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:18px 14px; overflow:visible; margin:0; padding:2px 0 10px; } html.em-v2 .v2-pod-est.rejilla .v5, html.em-v2 .v2-pod-est.rejilla .v5 .arte { width:100%; }
+/* Videos: la imagen de YouTube completa y el título debajo. */
+html.em-v2 .v2-pod-item.v6 { width:252px; } html.em-v2 .v2-pod-item.v6 .arte { width:100%; aspect-ratio:16/9; border-radius:18px; background:#E6E0D5; box-shadow:0 1px 2px rgba(40,40,30,.06), 0 8px 20px rgba(60,60,40,.10); }
+html.em-v2 .v2-pod-item.v6 .play { left:auto; top:auto; right:10px; bottom:10px; width:36px; height:36px; margin:0; } html.em-v2 .v2-pod-item.v6 .play svg { width:14px; height:14px; }
+html.em-v2 .v2-pod-item.v6 b { font-size:16.5px; line-height:1.22; letter-spacing:-.015em; -webkit-line-clamp:3; margin:11px 2px 0; }
+html.em-v2 .v2-pod-item.v6 .s, html.em-v2 .v2-pod-item.v6 .s2 { display:block; font-size:14px; line-height:1.3; color:#3A3A3C; margin:4px 2px 0; white-space:normal; } html.em-v2 .v2-pod-item.v6 .s2 { color:#5F5F64; margin-top:1px; }
+html.em-v2 .v2-pod-item.v6 .est { font-size:13px; left:10px; top:10px; } html.em-v2 .v2-pod-item.v6.visto .arte { opacity:1; }
+html.em-v2 .v2-pod-est.rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap:26px 16px; overflow:visible; margin:0; padding:2px 0 10px; } html.em-v2 .v2-pod-est.rejilla .v6 { width:100%; }
 html.em-v2 .v2-pod-todos { border:0; background:none; padding:10px 0 10px 12px; margin:-10px 0; font:inherit; font-size:15px; font-weight:650; letter-spacing:0; color:#2F6CC4; cursor:pointer; min-height:44px; } html.em-v2 .v2-pod-todos::after { content:' ›'; }
 /* ══ LA LISTA: la recomendada en una fila y las demás más bajitas ═════════
    Antes la recomendada llenaba la pantalla y no se veía ninguna otra. */
