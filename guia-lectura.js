@@ -6,7 +6,7 @@
 //   · al final, «A partir de hoy», y «Siguiente capítulo» lo deja como leído.
 (function () {
   var P = 'capsulas/portadas/', G = 'img/guia/';
-  var FOTOS = { 'capitulo-1': P + 'nut-08-grasa-y-musculo.jpg', 'capitulo-2': P + 'nut-07-cada-macro.jpg', 'capitulo-3': P + 'nut-09-comer-sin-pesar.jpg', 'capitulo-4': P + 'bie-27-semana-mala.jpg',
+  var FOTOS = { 'capitulo-1': P + 'nut-08-grasa-y-musculo.jpg', 'capitulo-2': G + 'cap2.jpg', 'capitulo-3': P + 'nut-09-comer-sin-pesar.jpg', 'capitulo-4': P + 'bie-27-semana-mala.jpg',
     'capitulo-5': P + 'bie-10-dormir-mejor.jpg', 'capitulo-6': G + 'cap6.jpg', 'capitulo-7': G + 'cap7.jpg', 'bonus-1': P + 'nut-22-comer-fuera.jpg', 'bonus-2': P + 'ent-18-descanso-series.jpg', 'bonus-3': G + 'bonus3.jpg' };
   window.gaFoto = function (s) { var m = /^(capitulo|bonus)-\d+/.exec((s && s.dataset.section) || ''); return m ? FOTOS[m[0]] || '' : ''; };
   var esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
