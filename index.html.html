@@ -10307,16 +10307,20 @@ html.em-v2.em-prueba .screen:not(#_a):not(#_b):not(#_c), html.em-v2.em-prueba #s
 @keyframes v2-velo-entra { from { opacity:0 } }
 @keyframes v2-hoja-sube { from { transform:translateY(28px); opacity:.5 } }
 .v2-hoja-velo { position:fixed; inset:0; z-index:95; background:rgba(31,31,31,.38); display:flex; align-items:flex-end; justify-content:center; animation:v2-velo-entra .2s ease-out; }
-.v2-hoja { width:100%; max-width:560px; max-height:70vh; overflow:auto; background:#F3F1EB; border-radius:26px 26px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); color:#1D1D1F; animation:v2-hoja-sube .26s cubic-bezier(.2,.8,.2,1); box-shadow:0 -12px 40px rgba(0,0,0,.18); }
-.v2-hoja-asa { width:38px; height:5px; border-radius:99px; background:rgba(29,29,31,.18); margin:0 auto 12px; }
-.v2-hoja-t { display:flex; justify-content:space-between; align-items:center; font-size:17px; font-weight:800; margin-bottom:10px; }
-.v2-hoja-x { width:30px; height:30px; border-radius:50%; border:0; background:rgba(29,29,31,.07); color:#1D1D1F; font-size:15px; cursor:pointer; display:grid; place-items:center; }
-.v2-hoja-grande { font-size:34px; font-weight:800; letter-spacing:-.03em; }
-.v2-hoja-que { color:#6E6B65; font-size:14.5px; margin-left:8px; }
-.v2-hoja-parte { margin-top:12px; padding:12px 14px; border-radius:16px; background:#FFFFFF; font-size:14.5px; line-height:1.4; }
-.v2-hoja-parte .v { float:right; font-size:20px; font-weight:800; white-space:nowrap; margin-left:8px; }
-.v2-hoja-parte small { display:block; color:#6E6B65; font-size:13px; margin-top:3px; }
-.v2-hoja-nota { font-size:13px; color:#9C9A94; margin-top:14px; line-height:1.45; }
+.v2-hoja { width:100%; max-width:560px; max-height:84vh; overflow:auto; background:#F7F6F2; border-radius:32px 32px 0 0; padding:9px 20px calc(24px + env(safe-area-inset-bottom, 0px)); color:#1F1F1F; animation:v2-hoja-sube .26s cubic-bezier(.2,.8,.2,1); box-shadow:0 -12px 40px rgba(0,0,0,.18); }
+.v2-hoja-asa { width:38px; height:5px; border-radius:99px; background:#D8D4C9; margin:0 auto 14px; }
+.v2-hoja-t { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; font-size:26px; font-weight:800; letter-spacing:-.03em; line-height:1.1; margin-bottom:12px; }
+.v2-hoja-t > span { padding-top:5px; min-width:0; } .v2-hoja-t em { display:block; font-style:normal; color:#A8460B; }
+.v2-hoja-x { width:42px; height:42px; flex:none; border-radius:50%; border:0; padding:0; background:#fff; color:#1F1F1F; font-size:17px; cursor:pointer; display:grid; place-items:center; box-shadow:0 1px 2px rgba(40,40,30,.08),0 6px 16px rgba(60,60,40,.12); }
+.v2-hoja-aro { position:relative; width:146px; height:146px; margin:4px auto 6px; display:grid; place-items:center; } .v2-hoja-aro svg { position:absolute; inset:0; }
+.v2-hoja-grande { position:relative; font-size:34px; font-weight:800; letter-spacing:-.03em; }
+.v2-hoja-que { display:block; text-align:center; color:#5F5F64; font-size:15.5px; margin:0 0 18px; }
+.v2-hoja-lista { background:#fff; border-radius:24px; padding:2px 18px; box-shadow:0 1px 2px rgba(40,40,30,.05),0 8px 24px rgba(60,60,40,.07); }
+.v2-hoja-parte { padding:14px 0; font-size:16.5px; line-height:1.35; } .v2-hoja-parte + .v2-hoja-parte { border-top:1px solid #EFECE5; }
+.v2-hoja-parte .barra { display:block; height:9px; border-radius:9px; background:#EFECE5; overflow:hidden; margin:9px 0 7px; } .v2-hoja-parte .barra i { display:block; height:100%; border-radius:9px; background:#EE8434; }
+.v2-hoja-parte .v { float:right; font-size:17px; font-weight:700; white-space:nowrap; margin-left:8px; }
+.v2-hoja-parte small { display:block; color:#5F5F64; font-size:14.5px; }
+.v2-hoja-nota { font-size:14.5px; color:#5F5F64; margin:16px 4px 0; line-height:1.45; } .v2-hoja-como { display:block; margin:8px auto 0; min-height:44px; border:0; background:none; padding:0 14px; font:inherit; font-size:16px; font-weight:700; color:#2F6CC4; cursor:pointer; }
 .v2-cab.con-aro .v2-cab-ilus > .v2-kb { display:none; }
 /* ── Lecturas y Videos · arreglos (visual nueva) ──────────────────────────
    Sin asistente de lectura ni botones flotantes; los «En esencia» de la
@@ -12420,21 +12424,24 @@ function emBotonFiltros(n, onclick){
     + '<svg width="22" height="22" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></svg>' + (n ? '<i>' + n + '</i>' : '') + '</button>';
 }
 // grupos: [{ t: 'Tema', clave: '_capCat', ops: [['', 'Todos'], ['Nutrición', 'Nutrición']] }]
-function emHojaFiltros(titulo, grupos, alCambiar){
+// cosa: [selector de cada resultado, singular, plural] → «Ver 9 cápsulas».
+function emHojaFiltros(titulo, grupos, alCambiar, cosa){
   var viejo = document.querySelector('[data-hoja-filtros]'); if (viejo) viejo.remove();
   var velo = document.createElement('div');
   velo.className = 'v2-hoja-velo'; velo.setAttribute('data-hoja-filtros', '');
   var pintar = function(){
     var hay = grupos.some(function(g){ return !!window[g.clave]; });
+    var n = cosa ? document.querySelectorAll(cosa[0]).length : 0;
+    var listo = !cosa ? 'Listo' : n ? 'Ver ' + n + ' ' + (n === 1 ? cosa[1] : cosa[2]) : 'Nada con esos filtros';
     velo.innerHTML = '<div class="v2-hoja v2-hoja-filtros" role="dialog" aria-label="' + titulo + '"><div class="v2-hoja-asa"></div>'
       + '<div class="v2-hoja-t"><span>' + titulo + '</span><button type="button" class="v2-hoja-x" aria-label="Cerrar">✕</button></div>'
       + grupos.map(function(g){
         return '<div class="v2-fil-g">' + g.t + '</div><div class="v2-fil-ops">' + g.ops.map(function(o){
           var on = (window[g.clave] || '') === o[0];
-          return '<button type="button" class="v2-fil-op' + (on ? ' on' : '') + '" data-clave="' + g.clave + '" data-v="' + String(o[0]).replace(/"/g, '&quot;') + '" aria-pressed="' + on + '"><i></i>' + o[1] + '</button>';
+          return '<button type="button" class="v2-fil-op' + (on ? ' on' : '') + '" data-clave="' + g.clave + '" data-v="' + String(o[0]).replace(/"/g, '&quot;') + '" aria-pressed="' + on + '">' + o[1] + '</button>';
         }).join('') + '</div>';
       }).join('')
-      + '<div class="v2-fil-pie">' + (hay ? '<button type="button" class="v2-fil-limpiar">Quitar filtros</button>' : '<span></span>') + '<button type="button" class="v2-fil-listo">Listo</button></div></div>';
+      + '<div class="v2-fil-pie"><button type="button" class="v2-fil-listo">' + listo + '</button>' + (hay ? '<button type="button" class="v2-fil-limpiar">Quitar filtros</button>' : '') + '</div></div>';
   };
   pintar();
   var cerrar = function(){ velo.remove(); };
@@ -17190,19 +17197,22 @@ document.addEventListener('keydown', function(e){
     var partes = ((datos && datos.bloques) || []).map(function(b){
       var n = Number(b.vistas) || 0, t = Number(b.total) || 0;
       return '<div class="v2-hoja-parte"><span class="v">' + n + ' de ' + t + '</span><b>' + txt(b.titulo) + '</b>'
+        + '<span class="barra"><i style="width:' + (t ? Math.min(100, n / t * 100) : 0) + '%"></i></span>'
         + '<small>' + (b.cuenta === false ? 'Para profundizar: no entra en el número. ' : '') + (t && n >= t ? 'Todo visto.' : n ? 'Lo que ya abriste de este bloque.' : 'Todavía sin abrir.') + '</small></div>';
     }).join('');
     var velo = document.createElement('div');
     velo.className = 'v2-hoja-velo'; velo.setAttribute('data-explicacion-aro', '');
+    var lleno = datos && datos.total ? Math.min(1, (Number(datos.vistas) || 0) / datos.total) : Math.min(1, (Number(p) || 0) / 100);
     velo.innerHTML = '<div class="v2-hoja" role="dialog" aria-label="Tu aprendizaje"><div class="v2-hoja-asa"></div>'
       + '<div class="v2-hoja-t"><span>Tu aprendizaje</span><button type="button" class="v2-hoja-x" aria-label="Cerrar">✕</button></div>'
-      + '<div><span class="v2-hoja-grande">' + textoVisto() + '</span><span class="v2-hoja-que">'
-      + (datos && datos.total ? 'del material visto: ' + (Number(datos.vistas) || 0) + ' de ' + datos.total + ' piezas' : 'del material visto') + '</span></div>'
-      + partes
-      + '<div class="v2-hoja-nota">Cuenta lo esencial de todo el programa (no de la semana): las cápsulas y «Sobre el programa». La guía y los videos son para profundizar y no entran en el número.</div></div>';
+      + '<div class="v2-hoja-aro"><svg width="146" height="146" viewBox="0 0 146 146" aria-hidden="true"><circle cx="73" cy="73" r="62" fill="#fff" stroke="#F6E3D3" stroke-width="12"/>'
+      + (lleno > 0 ? '<circle cx="73" cy="73" r="62" fill="none" stroke="#EE8434" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (lleno * 389.56).toFixed(1) + ' 390" transform="rotate(-90 73 73)"/>' : '') + '</svg><span class="v2-hoja-grande">' + textoVisto() + '</span></div>'
+      + '<span class="v2-hoja-que">' + (datos && datos.total ? (Number(datos.vistas) || 0) + ' de ' + datos.total + ' piezas vistas' : 'Del material visto') + '</span>'
+      + (partes ? '<div class="v2-hoja-lista">' + partes + '</div>' : '')
+      + '<button type="button" class="v2-hoja-como">Cómo se calcula</button><div class="v2-hoja-nota" hidden>Cuenta lo esencial de todo el programa (no de la semana): las cápsulas y «Sobre el programa». La guía y los videos son para profundizar y no entran en el número.</div></div>';
     var esc = function(e){ if (e.key === 'Escape') cerrar(); };
     var cerrar = function(){ velo.remove(); document.removeEventListener('keydown', esc); };
-    velo.addEventListener('click', function(e){ if (e.target === velo || (e.target.closest && e.target.closest('.v2-hoja-x'))) cerrar(); });
+    velo.addEventListener('click', function(e){ if (e.target === velo || (e.target.closest && e.target.closest('.v2-hoja-x'))) cerrar(); else if (e.target.closest && e.target.closest('.v2-hoja-como')) { e.target.hidden = true; velo.querySelector('.v2-hoja-nota').hidden = false; } });
     document.addEventListener('keydown', esc);
     document.body.appendChild(velo);
   }
@@ -17458,7 +17468,7 @@ document.addEventListener('keydown', function(e){
     emHojaFiltros('Filtrar la guía', [
       { t: 'Parte', clave: '_gaGrupo', ops: [['', 'Todas'], ['Introducción', 'Introducción'], ['Capítulos', 'Capítulos'], ['Bonus', 'Bonus'], ['Cierre', 'Cierre']] },
       { t: 'Estado', clave: '_gaEst', ops: [['', 'Todos'], ['sinleer', 'Sin leer'], ['leidos', 'Leídos']] }
-    ], function(){ window.gaRehacerIndice(); });
+    ], function(){ window.gaRehacerIndice(); }, ['#s-guia-alimentacion .v2-indice .v2-cap', 'capítulo', 'capítulos']);
   };
   // Abre la guía directo en el capítulo que contiene ese título (capítulo o
   // sección, p. ej. «21-macronutrientes») y baja hasta él. Devuelve false si
@@ -17604,14 +17614,13 @@ html.em-v2 .v2-fil-activo b { color:#1F1F1F; }
 html.em-v2 .v2-fil-activo button { border:0; background:none; padding:0 0 0 6px; font:inherit; font-size:14px; font-weight:700; color:#C95F17; text-decoration:underline; cursor:pointer; }
 /* Dentro de la app su barra queda encima del centro: la hoja deja ese espacio libre. */
 html.em-en-app .v2-hoja { padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px)); max-height:86vh; }
-.v2-hoja-filtros .v2-fil-g { font-size:12.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#6E6E73; margin:16px 0 8px; }
-.v2-hoja-filtros .v2-fil-ops { display:grid; gap:8px; }
-.v2-hoja-filtros .v2-fil-op { display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:1.5px solid #DDD6CA; background:#fff; border-radius:16px; padding:13px 14px; font:inherit; font-size:16px; font-weight:650; color:#1F1F1F; cursor:pointer; }
-.v2-hoja-filtros .v2-fil-op i { width:20px; height:20px; border-radius:50%; border:2px solid #C9C2B6; flex:none; box-sizing:border-box; }
-.v2-hoja-filtros .v2-fil-op.on { border-color:#EE8434; } .v2-hoja-filtros .v2-fil-op.on i { border-color:#EE8434; box-shadow:inset 0 0 0 4px #fff; background:#EE8434; }
-.v2-hoja-filtros .v2-fil-pie { display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
-.v2-hoja-filtros .v2-fil-limpiar { border:0; background:none; font:inherit; font-size:15px; font-weight:700; color:#C95F17; text-decoration:underline; cursor:pointer; padding:8px 0; }
-.v2-hoja-filtros .v2-fil-listo { border:0; background:#1F1F1F; color:#fff; border-radius:99px; font:inherit; font-size:16px; font-weight:800; padding:12px 26px; cursor:pointer; }
+.v2-hoja-filtros .v2-fil-g { font-size:17px; font-weight:700; letter-spacing:-.01em; color:#1F1F1F; margin:18px 0 10px; }
+.v2-hoja-filtros .v2-fil-ops { display:flex; flex-wrap:wrap; gap:8px; }
+.v2-hoja-filtros .v2-fil-op { min-height:44px; padding:0 17px; border:0; border-radius:99px; background:#fff; box-shadow:0 1px 2px rgba(40,40,30,.08); font:inherit; font-size:15.5px; font-weight:650; color:#1F1F1F; cursor:pointer; }
+.v2-hoja-filtros .v2-fil-op.on { background:#1F1F1F; color:#fff; box-shadow:none; }
+.v2-hoja-filtros .v2-fil-pie { margin-top:24px; display:grid; justify-items:center; gap:4px; }
+.v2-hoja-filtros .v2-fil-listo { width:100%; min-height:54px; border:0; background:#1F1F1F; color:#fff; border-radius:99px; font:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+.v2-hoja-filtros .v2-fil-limpiar { min-height:44px; border:0; background:none; font:inherit; font-size:15.5px; font-weight:700; color:#2F6CC4; cursor:pointer; padding:0 14px; }
 html.em-v2 .v2-cap-busca { display:flex; align-items:center; gap:8px; margin:14px 0 2px; padding:0 14px; height:42px; border-radius:999px; background:rgba(118,118,128,.12); color:#6E6E73; }
 html.em-v2 .v2-cap-busca input { flex:1; min-width:0; border:0; background:transparent; font:inherit; font-size:16px; color:#1F1F1F; outline:none; -webkit-appearance:none; appearance:none; }
 html.em-v2 .v2-cap-busca input::-webkit-search-cancel-button { display:none; }
@@ -18197,7 +18206,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     emHojaFiltros('Filtrar cápsulas', [
       { t: 'Tema', clave: '_capCat', ops: [['', 'Todos']].concat(temas.map(function(k){ return [k, k]; })) },
       { t: 'Estado', clave: '_capEst', ops: [['', 'Todas'], ['sinleer', 'Sin leer'], ['leidas', 'Leídas']] }
-    ], function(){ window.capRender(); });
+    ], function(){ window.capRender(); }, ['.v2-lista-fila[data-historia]', 'cápsula', 'cápsulas']);
   };
 
   // ── Diagramas ──
@@ -18848,7 +18857,7 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
         + emBotonFiltros(catSel ? 1 : 0, 'window.podFiltros()') + '</div>'
         + emFiltroActivo([catSel], "window._podCat='';window.podRender();");
       window.podFiltros = function(){
-        emHojaFiltros('Filtrar videos', [{ t: 'Tema', clave: '_podCat', ops: [['', 'Todos']].concat(catsAll.map(function(k){ return [k, k]; })) }], function(){ window.podRender(); });
+        emHojaFiltros('Filtrar videos', [{ t: 'Tema', clave: '_podCat', ops: [['', 'Todos']].concat(catsAll.map(function(k){ return [k, k]; })) }], function(){ window.podRender(); }, ['#pod-list [data-video], #pod-list .v2-pod-item', 'video', 'videos']);
       };
     }
     var coincideV = function(p){ if (catSel && catNorm(p.cat) !== catSel) return false; if (!qv) return true; return ((p.title || '') + ' ' + (p.show || '') + ' ' + (p.cat || '')).toLowerCase().indexOf(qv) !== -1; };
