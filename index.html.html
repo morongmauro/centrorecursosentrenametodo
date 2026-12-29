@@ -18817,10 +18817,10 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
   window.podImgLista = function(im){ if (!im.dataset.n && im.naturalWidth && im.naturalWidth <= 120) podImgFalla(im); };
   var poster = function(p, visto, viendo){
     var v = visto.indexOf(p.id) !== -1, en = !v && viendo.indexOf(p.id) !== -1, yt = podThumb(p) || '';
-    var ingles = /ingl[eé]s/i.test(p.show || ''), quien = String(p.show || '').replace(/\s*·\s*en ingl[eé]s/i, '');
+    var ingles = /ingl[eé]s/i.test(p.show || '');   // quién habla se lee al abrirlo
     return '<button type="button" class="v2-pod-item v6' + (v ? ' visto' : '') + '" data-video="' + esc(p.id) + '" onclick="podOpen(' + PODCASTS.indexOf(p) + ')"><span class="arte"><img src="' + esc(yt || 'podcast/portadas/' + p.id + '.jpg') + '" data-v="' + esc(podVideoId(p) || '') + '" data-id="' + esc(p.id) + '" alt="" loading="lazy" onload="podImgLista(this)" onerror="podImgFalla(this)">'
-      + '<span class="play" aria-hidden="true">' + play + '</span>' + (v ? '<span class="est">✓ Visto</span>' : en ? '<span class="est">A medias</span>' : p.nuevo ? '<span class="est">Nuevo</span>' : '') + '</span>'
-      + '<b>' + esc(p.title) + '</b><span class="s">' + esc(quien) + '</span>' + (ingles || p.dur ? '<span class="s2">' + esc([ingles ? 'En inglés' : '', p.dur].filter(Boolean).join(', ')) + '</span>' : '') + '</button>';
+      + (v ? '<span class="est">Visto</span>' : en ? '<span class="est">A medias</span>' : '') + '</span>'
+      + '<b>' + esc(p.title) + '</b>' + (ingles || p.dur ? '<span class="s2">' + esc([p.dur, ingles ? 'en inglés' : ''].filter(Boolean).join(', ').replace(/^e/, 'E')) + '</span>' : '') + '</button>';
   };
   window.podRender = function(){
     var list = document.getElementById('pod-list');
@@ -18867,8 +18867,8 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
     if (enPrueba) {
       var aMediasL = PODCASTS.filter(function(p){ return viendo.indexOf(p.id) !== -1 && visto.indexOf(p.id) === -1; });
       if (aMediasL.length) {
-        html += '<div class="v2-pod-sec">Estás viendo</div><div class="v2-pod-pila">'
-          + aMediasL.map(function(p){ return tarjeta(p, 'Lo dejaste a medias', 'Seguir', 'data-estas-viendo'); }).join('') + '</div>';
+        html += '<div class="v2-pod-sec">Estás viendo</div><div class="v2-pod-est" data-estas-viendo>'
+          + aMediasL.map(function(p){ return poster(p, visto, viendo); }).join('') + '</div>';
       }
       // (Sin «Recomendado de la semana»: directo a los videos por tema.)
       sig = null;
@@ -18887,7 +18887,7 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
       var de = PODCASTS.filter(function(p){ return catNorm(p.cat) === cat; });
       // Lote 28 (solo Mauro): primero lo que falta por ver; lo visto, al final.
       if (document.documentElement.classList.contains('em-l25')) de = de.slice().sort(function(a, b){ return (visto.indexOf(a.id) !== -1 ? 1 : 0) - (visto.indexOf(b.id) !== -1 ? 1 : 0); });
-      html += '<div class="v2-pod-sec">' + esc(cat) + (de.length > 2 && enPrueba ? '<button type="button" class="v2-pod-todos" data-ver-tema="' + esc(cat) + '" onclick="window._podCat=this.getAttribute(\'data-ver-tema\');window.podRender();window.scrollTo(0,0)">Ver los ' + de.length + '</button>' : '<span>' + de.length + '</span>') + '</div><div class="v2-pod-est">' + de.map(function(p){
+      html += '<div class="v2-pod-sec">' + esc(cat) + '<span>' + de.length + '</span>' + '</div><div class="v2-pod-est">' + de.map(function(p){
         return poster(p, visto, viendo);
       }).join('') + '</div>';
     });
@@ -18966,12 +18966,14 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
 @media (prefers-reduced-motion: reduce) { .v2-lec .v3.v4 .prueba4 summary::after { transition:none; } }
 /* ══ VIDEOS: portadas de la marca (dic 2026) ══ */
 /* Videos: la imagen de YouTube completa y el título debajo. */
-html.em-v2 .v2-pod-item.v6 { width:252px; } html.em-v2 .v2-pod-item.v6 .arte { width:100%; aspect-ratio:16/9; border-radius:18px; background:#E6E0D5; box-shadow:0 1px 2px rgba(40,40,30,.06), 0 8px 20px rgba(60,60,40,.10); }
-html.em-v2 .v2-pod-item.v6 .play { left:auto; top:auto; right:10px; bottom:10px; width:36px; height:36px; margin:0; } html.em-v2 .v2-pod-item.v6 .play svg { width:14px; height:14px; }
-html.em-v2 .v2-pod-item.v6 b { font-size:16.5px; line-height:1.22; letter-spacing:-.015em; -webkit-line-clamp:3; margin:11px 2px 0; }
-html.em-v2 .v2-pod-item.v6 .s, html.em-v2 .v2-pod-item.v6 .s2 { display:block; font-size:14px; line-height:1.3; color:#3A3A3C; margin:4px 2px 0; white-space:normal; } html.em-v2 .v2-pod-item.v6 .s2 { color:#5F5F64; margin-top:1px; }
+/* Igual que la Galería de ejercicios: dos por fila, la foto y debajo el nombre. */
+html.em-v2 .v2-pod-est, html.em-v2 .v2-pod-est.rejilla { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 12px; align-items:start; overflow:visible; margin:0; padding:0; }
+@media (min-width:700px) { html.em-v2 .v2-pod-est, html.em-v2 .v2-pod-est.rejilla { grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); } }
+html.em-v2 .v2-pod-sec.v2-pod-sec { margin:24px 0 12px; } html.em-v2 .v2-pod-sec.v2-pod-sec:first-child { margin-top:14px; } html.em-v2 .v2-pod-sec.v2-pod-sec span { font-size:15px; font-weight:600 !important; }
+html.em-v2 .v2-pod-item.v6 { width:100%; min-width:0; } html.em-v2 .v2-pod-item.v6 .arte { width:100%; aspect-ratio:16/9; border-radius:16px; background:#E6E0D5; box-shadow:0 1px 2px rgba(40,40,30,.06), 0 6px 16px rgba(60,60,40,.10); }
+html.em-v2 .v2-pod-item.v6 b { display:block; font-size:15.5px; line-height:1.22; letter-spacing:-.01em; margin:8px 0 0; overflow-wrap:break-word; }
+html.em-v2 .v2-pod-item.v6 .s2 { display:block; font-size:14px; line-height:1.3; color:#5F5F64; margin:3px 0 0; }
 html.em-v2 .v2-pod-item.v6 .est { font-size:13px; left:10px; top:10px; } html.em-v2 .v2-pod-item.v6.visto .arte { opacity:1; }
-html.em-v2 .v2-pod-est.rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap:26px 16px; overflow:visible; margin:0; padding:2px 0 10px; } html.em-v2 .v2-pod-est.rejilla .v6 { width:100%; }
 html.em-v2 .v2-pod-todos { border:0; background:none; padding:10px 0 10px 12px; margin:-10px 0; font:inherit; font-size:15px; font-weight:650; letter-spacing:0; color:#2F6CC4; cursor:pointer; min-height:44px; } html.em-v2 .v2-pod-todos::after { content:' ›'; }
 /* ══ LA LISTA: la recomendada en una fila y las demás más bajitas ═════════
    Antes la recomendada llenaba la pantalla y no se veía ninguna otra. */
