@@ -11765,7 +11765,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 <script src="capsulas/nuevas2.js?v=20261228a"></script>
 <script src="capsulas/portadas.js?v=20261202b"></script>
 <script src="guia-lectura.js?v=1"></script>
-<script src="podcast/podcasts.js"></script>
+<script src="podcast/podcasts.js?v=2"></script>
 
 <script>
 // ── PODCAST RECOMENDADOS ──────────────────────────────────────────────
@@ -11978,10 +11978,25 @@ function podControlesEstado(estado){
   if (estado === 1) podAvisarSonando(true); else if (estado === 2 || estado === 0) podAvisarSonando(false);
   play.setAttribute('aria-label', sonando ? 'Pausar' : 'Reproducir');
 }
+// La duración de cada video: la de la lista (dur) o, si no la trae, la que
+// dice el propio reproductor la primera vez que se abre; queda guardada.
+function podDurs(){ try { return JSON.parse(localStorage.getItem('em_pod_dur') || '{}') || {}; } catch(e){ return {}; } }
+function podDur(p){
+  if (p.dur) return p.dur;
+  var s = Number(podDurs()[p.id]) || 0; if (!s) return '';
+  var m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60);
+  return h ? h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min';
+}
+function podDurGuardar(seg){
+  var p = PODCASTS[_podIndex]; if (!p || p.dur || !(seg > 0) || podListId(p)) return;
+  var d = podDurs(); if (d[p.id]) return;
+  d[p.id] = Math.round(seg); try { localStorage.setItem('em_pod_dur', JSON.stringify(d)); } catch(e){}
+}
 function podControlesPintar(){
   if (!_podPlayer || !_podPlayer.getDuration) return;
   var d = 0, t = 0;
   try { d = _podPlayer.getDuration() || 0; t = _podPlayer.getCurrentTime() || 0; } catch(e){ return; }
+  podDurGuardar(d);
   var f = d > 0 ? Math.min(1, t / d) : 0;
   var av = document.getElementById('pod-lb-avance'), per = document.getElementById('pod-lb-perilla');
   if (av) av.style.width = (f * 100) + '%';
@@ -18825,7 +18840,7 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
     var ingles = /ingl[eé]s/i.test(p.show || '');   // quién habla se lee al abrirlo
     return '<button type="button" class="v2-pod-item v6' + (v ? ' visto' : '') + '" data-video="' + esc(p.id) + '" onclick="podOpen(' + PODCASTS.indexOf(p) + ')"><span class="arte"><img src="' + esc(yt || 'podcast/portadas/' + p.id + '.jpg') + '" data-v="' + esc(podVideoId(p) || '') + '" data-id="' + esc(p.id) + '" alt="" loading="lazy" onload="podImgLista(this)" onerror="podImgFalla(this)">'
       + (v ? '<span class="est">Visto</span>' : en ? '<span class="est">A medias</span>' : '') + '</span>'
-      + '<b>' + esc(p.title) + '</b>' + (ingles || p.dur ? '<span class="s2">' + esc([p.dur, ingles ? 'en inglés' : ''].filter(Boolean).join(', ').replace(/^e/, 'E')) + '</span>' : '') + '</button>';
+      + '<b>' + esc(p.title) + '</b>' + (ingles || podDur(p) ? '<span class="s2">' + esc([podDur(p), ingles ? 'en inglés' : ''].filter(Boolean).join(', ').replace(/^e/, 'E')) + '</span>' : '') + '</button>';
   };
   window.podRender = function(){
     var list = document.getElementById('pod-list');

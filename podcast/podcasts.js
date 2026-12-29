@@ -91,6 +91,7 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Leer etiquetas sin que te engañen (1 de 2)',
     nota:'Lo que grita el frente del envase casi nunca es lo que dice el reverso. Aquí aprendes a leer el reverso antes de que el producto llegue al carrito.',
+    dur:'3 min',
     url:'https://www.youtube.com/watch?v=AsKrD0Isnxk',
     tag:'Empieza por esta' },
 
@@ -99,6 +100,7 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Leer etiquetas: el tutorial (2 de 2)',
     nota:'La continuación de la anterior. Escúchalas seguidas: la primera te da el criterio y esta lo baja al detalle.',
+    dur:'3 min',
     url:'https://www.youtube.com/watch?v=oZ6qZWgrke0',
     tag:'Va después de la primera' },
 
@@ -107,6 +109,7 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Kéfir, griego, proteico o desnatado: cuál elegir',
     nota:'La comparación de los cuatro, para que elijas el tuyo en el pasillo del súper sin quedarte mirando la nevera.',
+    dur:'20 min',
     url:'https://www.youtube.com/watch?v=ZMohU6G0m34' },
 
   /* ── CAFÉ Y VINAGRE DE MANZANA ────────────────────────────────────── */
@@ -115,6 +118,7 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Qué café comprar y cuál no',
     nota:'El café es de lo poco que tomas todos los días sin fallar. Este te dice cuál comprar; el siguiente, por qué te conviene.',
+    dur:'2 min',
     url:'https://www.youtube.com/watch?v=q1mw4L6nVOE' },
 
   { id:'cafe-beneficios',
@@ -129,6 +133,7 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Vinagre de manzana: ¿es para tanto?',
     nota:'Repasa los beneficios que se le atribuyen, cuánto hay de cierto en cada uno y cómo tomarlo si decides usarlo.',
+    dur:'24 min',
     url:'https://www.youtube.com/watch?v=Fvjh4NHCKkc',
     dur:'24 min' },
 
@@ -138,6 +143,7 @@ window.PODCASTS_DATA = [
     show:'Dr. Carlos Jaramillo',
     title:'Qué colágeno elegir, según para qué lo quieres',
     nota:'No todos sirven para lo mismo. Míralo antes de gastar en el primero que te recomienden en la farmacia.',
+    dur:'9 min',
     url:'https://www.youtube.com/watch?v=qNTqP6S4tkA' },
 
   { id:'suple-creatina-mayores',
@@ -145,6 +151,7 @@ window.PODCASTS_DATA = [
     show:'Dr. Carlos Jaramillo',
     title:'Creatina después de los 70',
     nota:'La creatina no es cosa solo de gimnasio ni solo de gente joven. Un caso concreto en una persona mayor.',
+    dur:'13 min',
     url:'https://www.youtube.com/watch?v=3C4JZ4ShhW8' },
 
   { id:'suple-magnesio-senales',
@@ -152,6 +159,7 @@ window.PODCASTS_DATA = [
     show:'Dr. Carlos Jaramillo',
     title:'Calambres, insomnio y antojos de dulce: ¿te falta magnesio?',
     nota:'Tres molestias que parecen no tener nada que ver y pueden apuntar al mismo sitio.',
+    dur:'10 min',
     url:'https://www.youtube.com/watch?v=HfecHtMTmWM',
     tag:'Primero este' },
 
@@ -191,6 +199,7 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Las grasas, más allá de las calorías',
     nota:'El macronutriente con peor fama y peor entendido: para qué sirven las grasas y por qué mirarlas solo como calorías se queda corto.',
+    dur:'27 min',
     url:'https://www.youtube.com/watch?v=FHL06cv7H1o' },
 
   { id:'dormir-descanso',
@@ -198,6 +207,7 @@ window.PODCASTS_DATA = [
     show:'Dr. Carlos Jaramillo',
     title:'Duermes ocho horas y sigues cansado',
     nota:'Estar ocho horas en la cama no es lo mismo que descansar ocho horas. Por qué te levantas fundido aunque cumplas con el horario.',
+    dur:'10 min',
     url:'https://www.youtube.com/watch?v=9PZNBvWtQxM' },
 
   { id:'salud-metabolica-inmune',
@@ -214,6 +224,7 @@ window.PODCASTS_DATA = [
     cat:'Entrenamiento',
     show:'Dr. Carlos Jaramillo',
     title:'Si entrenas en serio, esto va para ti',
+    dur:'10 min',
     url:'https://www.youtube.com/watch?v=JbZpnc6kyQU' },
 
   /* ── HORMONAS ─────────────────────────────────────────────────────── */
@@ -267,6 +278,7 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'Qué le hace el azúcar añadido a tu cuerpo',
     nota:'Por qué el ultraprocesado no es solo calorías de más, con el endocrinólogo que puso el tema sobre la mesa.',
+    dur:'3 h 29 min',
     url:'https://www.youtube.com/watch?v=n28W4AmvMDE' },
 
   /* ── DORMIR Y RECUPERAR ───────────────────────────────────────────── */
@@ -282,6 +294,7 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'Sauna y calor: qué gana el cuerpo',
     nota:'Qué hace el calor deliberado por tu corazón, tu recuperación y tu ánimo, y cuánto hace falta para notarlo.',
+    dur:'1 h 53 min',
     url:'https://www.youtube.com/watch?v=EQ3GjpGq5Y8' },
 
   /* ── CABEZA Y HÁBITOS ─────────────────────────────────────────────── */
@@ -304,6 +317,7 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'Atención y memoria: cómo se entrenan',
     nota:'Qué le hace el ejercicio a tu cerebro, contado por una neurocientífica. Otra razón para no saltarte la sesión.',
+    dur:'1 h 47 min',
     url:'https://www.youtube.com/watch?v=099hgtRoUZw' },
 
   { id:'hub-ferriss-aprender',
