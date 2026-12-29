@@ -10193,8 +10193,8 @@ html.em-l25.em-prueba .v2-cab-aro .v2-blob-d { display:block; position:absolute;
 .em-prueba .v2-cab-aro .v2-aro-riel { background:rgba(238,132,52,0.13) !important; }
 .em-prueba .v2-cab-aro .v2-aro-dentro .v2-kb { display:none !important; }
 .em-prueba .v2-cab-aro .v2-aro-dentro { display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
-.em-prueba .v2-cab-aro .v2-ic-prueba { display:block; width:18px; height:18px; color:#EE8434; }
-.em-prueba .v2-cab-aro .v2-aro b { position:static; font-size:26px; line-height:.9; letter-spacing:-0.045em; color:#1F1F1F; }
+.em-prueba .v2-cab-aro .v2-ic-prueba { display:block; width:15px; height:15px; color:#EE8434; }
+.em-prueba .v2-cab-aro .v2-aro b { position:static; font-size:17px; line-height:1; letter-spacing:-0.03em; color:#1F1F1F; }
 .em-prueba .v2-cab-aro > span { display:none; }
 html.em-v2.em-prueba body #s-guia-alimentacion .ga-cover-title[data-prueba] { font-size:30px !important; line-height:1.12 !important; letter-spacing:-0.025em !important; text-transform:none !important; color:#1F1F1F !important; }
 html.em-v2.em-prueba body #s-guia-alimentacion .ga-cover-statement[data-prueba] { font-size:17px !important; line-height:1.4 !important; color:#3A3A3C !important; font-weight:600 !important; margin-top:10px !important; }
@@ -18143,6 +18143,40 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + '<span class="txt"><span class="t">' + esc(c.title) + '</span>' + (dib && sub ? '<span class="s">' + esc(sub) + '</span>' : '') + '</span></button>';
   };
   var renderViejo = window.capRender;
+  // La pregunta con la que llega cada cápsula (las mismas de la app:
+  // mealtracker/src/capsulasIdeas.js). Si falta, el título.
+  var PREGUNTA = {
+    'ent-01-capacidades': '¿Sabes cuál capacidad te está frenando?',
+    'ent-02-crece-musculo': '¿Qué hace crecer el músculo de verdad?',
+    'ent-03-lenguaje-rutina': '¿Qué cambias cuando te estancas?',
+    'ent-04-subir-peso': '¿Sabes cuándo te toca subir el peso?',
+    'ent-05-orden-sesion': '¿Qué recortas si hoy tienes poco tiempo?',
+    'ent-06-entiende-rutina': '¿Qué tan duro deberías entrenar?',
+    'nut-07-cada-macro': '¿Cuál macro va primero?',
+    'nut-08-grasa-y-musculo': '¿Qué tan rápido te conviene bajar de peso?',
+    'nut-09-comer-sin-pesar': '¿Cómo mides tu comida sin báscula?',
+    'bie-10-dormir-mejor': '¿Qué es lo más fácil para dormir mejor?',
+    'bie-11-muevete-fuera': '¿Cuántos pasos al día te sirven?',
+    'ent-12-fases-repeticion': '¿En cuántos segundos debes bajar el peso?',
+    'ent-13-dolor-bueno-malo': '¿Ese dolor es normal o hay que parar?',
+    'ent-14-respirar-al-levantar': '¿Cuándo tomas aire al levantar pesado?',
+    'ent-15-graba-tu-video': '¿Desde dónde te grabas para que te corrija?',
+    'nut-16-peso-sube-baja': '¿Por qué hoy pesas más que ayer?',
+    'ent-17-calentamiento': '¿Qué calentamiento sí te sirve?',
+    'ent-18-descanso-series': '¿Cuánto debes descansar entre series?',
+    'ent-19-semana-descarga': '¿Por qué a veces te toca entrenar menos?',
+    'ent-20-cardio-y-pesas': '¿El cardio te quita músculo?',
+    'ent-21-poco-tiempo': '¿Qué haces si faltaste a un entreno?',
+    'nut-22-comer-fuera': '¿Cómo comes fuera sin salirte del plan?',
+    'nut-23-hambre-saciedad': '¿Es hambre o es antojo?',
+    'nut-24-agua-y-sal': '¿Cómo sabes si tomas suficiente agua?',
+    'bie-25-estres-progreso': '¿Debes entrenar en una semana difícil?',
+    'bie-26-ciclo-menstrual': '¿Puedes entrenar con el periodo?',
+    'bie-27-semana-mala': '¿Una semana mala borra tu progreso?'
+  };
+  var preg = function(c){ return PREGUNTA[c.id] || c.title; };
+  var fotoCap = function(c){ return window.emPortadaEspera && window.emPortadaEspera(c.id) ? window.EM_VACIA : 'capsulas/portadas/' + esc(window.emPortada ? window.emPortada(c.id) : c.id) + '.jpg?v=20261202b'; };
+  var FLECHA = '<svg class="fl" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#8A8781" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg>';
   window.capRender = function(){
     var gal = document.getElementById('cap-gal');
     if (!gal || !CAPSULAS.length) return renderViejo();
@@ -18164,12 +18198,12 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     var pt = (!q && !capCat && !capEst) ? paraTi() : [];
     if (pt.length) {
       html += '<div class="v2-cap-sec">Para ti esta semana</div><div class="v2-parati" data-parati>' + pt.map(function(z, k){
-        var grande = k === 0 && z.de === 'Te la dejó tu coach';
-        var img = 'capsulas/portadas/mini/' + esc(window.emPortada ? window.emPortada(z.c.id) : z.c.id) + '.jpg?v=20261202b';
-        return '<button type="button" class="pt' + (grande ? ' coach' : '') + '" data-parati-cap="' + esc(z.c.id) + '" onclick="capOpen(' + z.i + ')"><img src="' + img + '" alt="" loading="lazy"><span>'
-          + '<span class="de">' + esc(z.de) + '</span><span class="t">' + esc(z.c.title) + '</span>'
-          + (z.porque ? '<span class="p">' + esc(z.porque) + '</span>' : '') + (z.msj ? '<span class="m">«' + esc(z.msj) + '»</span>' : '')
-          + (grande ? '<span class="leer">Leer, ' + esc(meta(z.c).replace(' de lectura', '')) + '</span>' : '') + '</span></button>';
+        // Filas bajas y parejas (dic 2026): la del coach ocupaba media pantalla y
+        // tapaba las demás. Arriba el porqué, después la pregunta que responde.
+        var coach = z.de === 'Te la dejó tu coach';
+        return '<button type="button" class="pt" data-parati-cap="' + esc(z.c.id) + '" aria-label="' + esc(z.c.title) + '" onclick="capOpen(' + z.i + ')"><img src="' + fotoCap(z.c) + '" alt="" loading="lazy"><span>'
+          + '<span class="de">' + esc(coach || !z.porque ? z.de : z.porque) + '</span><span class="t">' + esc(preg(z.c)) + '</span>'
+          + (z.msj ? '<span class="m">«' + esc(z.msj) + '»</span>' : '<span class="p">' + esc(meta(z.c).replace(' de lectura', '')) + '</span>') + '</span>' + FLECHA + '</button>';
       }).join('') + '</div>';
     }
     // Sin «Cápsula de la semana» (se quitó: la lista va directo a los
@@ -18184,9 +18218,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
           + '<span class="txt"><b>' + esc(c.title) + '</b><span>Vas en el ' + pc + ' %</span><i><em style="width:' + pc + '%"></em></i></span></button>';
       }).join('') + '</div>';
     }
-    // Lista agrupada (opción A): un bloque blanco por tema y una fila por
-    // cápsula: dibujo chico en un cuadro tintado, título, frase, tiempo y
-    // flecha. Punto de color = nueva; check = vista.
+    // Por tema, en mosaico de dos (como la Galería y Videos): la foto y la
+    // pregunta que responde cada una. Visto = leída.
     var cats = [];
     CAPSULAS.forEach(function(c){ var k = catNorm(c.cat); if (cats.indexOf(k) === -1) cats.push(k); });
     var hexA = function(h, a){ return 'rgba(' + parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16) + ',' + a + ')'; };
@@ -18194,7 +18227,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (capCat && catNorm(c.cat) !== capCat) return false;
       if (capEst === 'sinleer' && !sinLeer(c)) return false;
       if (capEst === 'leidas' && sinLeer(c)) return false;
-      if (!q) return true; var sub = H[c.id] && H[c.id].sub; return llano(c.title).indexOf(q) !== -1 || llano(sub).indexOf(q) !== -1 || llano(catNorm(c.cat)).indexOf(q) !== -1; };
+      if (!q) return true; var sub = H[c.id] && H[c.id].sub; return llano(c.title).indexOf(q) !== -1 || llano(preg(c)).indexOf(q) !== -1 || llano(sub).indexOf(q) !== -1 || llano(catNorm(c.cat)).indexOf(q) !== -1; };
     if ((q || capCat || capEst) && !CAPSULAS.some(coincide)) html += '<div class="v2-cap-nada">' + (q ? 'Nada con «' + esc((window._capBusca || '').trim()) + '».' : 'No hay cápsulas con ese filtro.') + '</div>';
     cats.forEach(function(cat){
       var de = CAPSULAS.filter(function(c){ return catNorm(c.cat) === cat && coincide(c); });
@@ -18202,15 +18235,11 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (document.documentElement.classList.contains('em-l25')) de = de.slice().sort(function(a, b){ return (read.indexOf(a.id) !== -1 ? 1 : 0) - (read.indexOf(b.id) !== -1 ? 1 : 0); });
       if (!de.length) return;
       var ac = ACENTO_TEMA[cat] || '#EE8434';
-      html += '<div class="v2-cap-sec">' + esc(cat) + '<span>' + de.length + '</span></div><div class="v2-lista">' + de.map(function(c){
-        var i = CAPSULAS.indexOf(c), vista = read.indexOf(c.id) !== -1, sub = H[c.id] && H[c.id].sub;
-        var dib = window.CAP_PORTADA && window.CAP_PORTADAS && window.CAP_PORTADAS[c.id];
-        var arte = dib ? window.CAP_PORTADA(c.id, 'p' + (++_uPort), { claro: true, acento: ac }) : (icoDe(c) ? ico(icoDe(c)) : '');
-        var t = meta(c).replace(' de lectura', '');
-        return '<button type="button" class="v2-lista-fila' + (vista ? ' vista' : '') + '" data-historia="' + esc(c.id) + '" onclick="capOpen(' + i + ')" style="--ac:' + ac + ';--ac-bg:' + hexA(ac, .11) + '">'
-          + '<span class="ico">' + arte + '</span>'
-          + '<span class="txt"><span class="t">' + esc(c.title) + '</span>' + (sub ? '<span class="s">' + esc(sub) + '</span>' : '')
-          + '<span class="m">' + esc(t) + (vista ? '<span class="etq leida" data-leida>✓ Leída</span>' : c.nuevo ? '<span class="etq nueva">Nueva</span>' : '') + '</span></span></button>';
+      html += '<div class="v2-cap-sec">' + esc(cat) + '<span>' + de.length + '</span></div><div class="v2-mosaico">' + de.map(function(c){
+        var i = CAPSULAS.indexOf(c), vista = read.indexOf(c.id) !== -1;
+        return '<button type="button" class="v2-mos' + (vista ? ' vista' : '') + '" data-historia="' + esc(c.id) + '" aria-label="' + esc(c.title) + (vista ? ', leída' : '') + '" onclick="capOpen(' + i + ')">'
+          + '<span class="f"><img src="' + fotoCap(c) + '" alt="" loading="lazy">' + (vista ? '<span class="ok" data-leida>✓</span>' : c.nuevo ? '<span class="nva">Nueva</span>' : '') + '</span>'
+          + '<span class="t">' + esc(preg(c)) + '</span><span class="m">' + esc(meta(c).replace(' de lectura', '')) + '</span></button>';
       }).join('') + '</div>';
     });
     gal.innerHTML = html;
@@ -18579,13 +18608,16 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + '.paso3 .dudabox button{margin-top:8px;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;background:#fff;color:#1D1D1F}'
       + '.paso3 .estado{color:#F7B574;font-size:13px;margin:6px 0 0}'
       + '.prof3-k{margin:22px 0 4px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5F5F64;border-top:1px solid #E6E0D4;padding-top:14px}'
-      + '.v2-parati{display:grid;gap:10px;margin:4px 0 6px}.v2-parati .pt{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;background:#fff;border:0;border-radius:18px;padding:10px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(31,31,31,.06)}'
-      + '.v2-parati .pt img{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#EDEAE3}'
-      + '.v2-parati .de{display:block;font-size:13px;font-weight:800;color:#C95F17}.v2-parati .t{display:block;font-size:16px;font-weight:850;color:#1D1D1F;margin-top:2px}'
-      + '.v2-parati .p{display:block;font-size:13px;color:#55534E;margin-top:3px;line-height:1.35}.v2-parati .m{display:block;font-size:13px;color:#6E6A63;font-style:italic;margin-top:3px}'
-      + '.v2-parati .pt.coach{grid-template-columns:1fr}.v2-parati .pt.coach img{width:100%;height:120px}'
-      + '.v2-parati .leer{display:inline-block;margin-top:8px;background:#F2C94C;color:#1D1D1F;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px}'
-      + '.v2-parati .pt.coach{padding:0;overflow:hidden;gap:0;border-radius:28px}.v2-parati .pt.coach img{height:190px;border-radius:0}.v2-parati .pt.coach>span{display:block;padding:14px 16px 16px}.v2-parati .pt.coach .t{font-size:20px;letter-spacing:-.02em;line-height:1.2}.v2-parati .pt.coach .p,.v2-parati .pt.coach .m{font-size:15px;font-style:normal}.v2-parati .pt.coach .leer{display:grid;place-items:center;height:50px;padding:0;margin-top:14px;font-size:16.5px}';
+      + '.v2-parati{display:grid;gap:10px;margin:4px 0 6px}.v2-parati .pt{display:grid;grid-template-columns:76px minmax(0,1fr) 14px;gap:13px;align-items:center;background:#fff;border:0;border-radius:22px;padding:9px 14px 9px 9px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(40,40,30,.05),0 8px 24px rgba(60,60,40,.07)}'
+      + '.v2-parati .pt:active,.v2-mos:active{transform:scale(.985)}.v2-parati .pt img{width:76px;height:76px;border-radius:15px;object-fit:cover;background:#EDEAE3;display:block}'
+      + '.v2-parati .de{display:block;font-size:14px;font-weight:700;line-height:1.25;color:#A24F0E}.v2-parati .t{display:block;font-size:16.5px;font-weight:750;line-height:1.2;letter-spacing:-.015em;color:#1F1F1F;margin-top:2px}'
+      + '.v2-parati .p,.v2-parati .m{display:block;font-size:14px;color:#5F5F64;margin-top:4px;line-height:1.35}'
+      + '.v2-mosaico{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.v2-mos{display:block;min-width:0;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:#1F1F1F}'
+      + '.v2-mos .f{position:relative;display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:#EDEAE3}.v2-mos img{width:100%;height:100%;object-fit:cover;display:block}'
+      + '.v2-mos .t{display:block;font-size:16px;font-weight:700;line-height:1.22;letter-spacing:-.012em;margin-top:8px}.v2-mos .m{display:block;font-size:14px;color:#5F5F64;margin-top:2px}'
+      + '.v2-mos .ok{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:99px;background:rgba(255,255,255,.95);display:grid;place-items:center;color:#2F7A43;font-weight:800;font-size:14px}'
+      + '.v2-mos .nva{position:absolute;left:8px;top:8px;border-radius:8px;background:#fff;color:#A24F0E;padding:3px 8px;font-size:13px;font-weight:750}'
+      + '@media(min-width:700px){.v2-mosaico{grid-template-columns:repeat(3,minmax(0,1fr))}}';
     document.head.appendChild(st);
   })();
   function lectura(c){
@@ -19033,11 +19065,12 @@ html.em-en-app #s-guia-alimentacion.screen:not(#_a):not(#_b):not(.v2-leyendo) .g
    tres atajos sin caja y en gris (como en el Dash, Entreno y Comida) y el aro sin el cuadro
    de vidrio detrás. Todo sigue en el mismo sitio y en el mismo orden. */
 html.em-en-app .v2-cab-tag { display:none !important; }
-html.em-en-app.em-v2 .v2-cab-atajos-fila .v2-cab-atajos { display:grid !important; grid-template-columns:repeat(3,1fr); gap:0 !important; margin:12px 0 0 !important; padding:0 !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important; }
-html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] { position:relative; display:flex !important; flex-direction:column !important; align-items:center; justify-content:center; gap:5px !important; height:50px !important; min-height:50px !important; width:auto !important; border-radius:14px !important; background:transparent !important; box-shadow:none !important; color:#5F5F64 !important; }
-html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo]::after { font-size:13px !important; font-weight:600 !important; letter-spacing:-.01em; color:#5F5F64 !important; margin:0 !important; position:static !important; }
-html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] svg { width:22px; height:22px; }
-html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] i { top:-1px; right:auto; left:calc(50% + 3px); min-width:16px; height:16px; line-height:16px; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila .v2-cab-atajos { display:flex !important; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:0 20px !important; margin:6px 0 -2px !important; padding:0 !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] { position:relative; display:flex !important; flex-direction:row !important; align-items:center; justify-content:flex-start; gap:5px !important; height:44px !important; min-height:44px !important; width:auto !important; border-radius:0 !important; padding:0 !important; background:transparent !important; box-shadow:none !important; color:#5F5F64 !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo]:has(i) { gap:10px !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo]::after { font-size:14px !important; font-weight:600 !important; letter-spacing:-.01em; color:#5F5F64 !important; margin:0 !important; position:static !important; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] svg { width:17px; height:17px; flex:none; }
+html.em-en-app.em-v2 .v2-cab-atajos-fila [data-atajo] i { top:5px; right:auto; left:9px; min-width:16px; height:16px; line-height:16px; }
 html.em-en-app .v2-cab-aro .v2-blob-svg, html.em-en-app .v2-cab-aro .v2-blob::after, html.em-en-app .v2-cab-aro .v2-blob-vd, html.em-en-app .v2-cab-aro .v2-blob-d { display:none !important; }
 /* Sin el punto blanco de la punta, igual que en la app. */
 html.em-en-app .v2-cab-aro .v2-aro-punta::after { display:none; }

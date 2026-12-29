@@ -31,7 +31,7 @@ await p.evaluate((hoy) => window.postMessage({ tipo: 'em-datos', peso: 70, pesos
 await p.waitForTimeout(600);
 await p.evaluate(() => { if (typeof go === 'function') go('s-capsulas'); }); await p.waitForTimeout(800);
 const pt = await p.evaluate(() => [...document.querySelectorAll('[data-parati-cap]')].map(e => [e.dataset.paratiCap, e.innerText.replace(/\s+/g, ' ')]));
-ok(`«Para ti esta semana» trae primero la que dejó el coach, con su porqué y su mensaje (${JSON.stringify(pt[0])})`, pt[0] && pt[0][0] === 'nut-07-cada-macro' && /Te la dejó tu coach/.test(pt[0][1]) && /62 %/.test(pt[0][1]) && /proteína quedó corta/.test(pt[0][1]));
+ok(`«Para ti esta semana» trae primero la que dejó el coach, con su mensaje (${JSON.stringify(pt[0])})`, pt[0] && pt[0][0] === 'nut-07-cada-macro' && /Te la dejó tu coach/.test(pt[0][1]) && /proteína quedó corta/.test(pt[0][1]));
 ok('…y las que explican su semana: subir el peso (Press banca) y registrar (3 de 7)', pt.some(x => x[0] === 'ent-04-subir-peso' && /Press banca/.test(x[1])) && pt.some(x => x[0] === 'nut-09-comer-sin-pesar' && /3 de 7/.test(x[1])), JSON.stringify(pt));
 await p.screenshot({ path: path.join(SAL, 'para-ti-lista.png') });
 // Dentro de «Cuándo subir el peso»: su paso con sus números.
