@@ -21,6 +21,10 @@
     .en-samsung :where(dialog) { background-color: #FFFFFF; color: #1F1F1F; }
   }
 </style>
+<script>
+  /* Siempre clara aunque el navegador repinte de negro (claro-fijo.js, el mismo archivo de la app). */
+  if (/SamsungBrowser|MiuiBrowser|HuaweiBrowser/i.test(navigator.userAgent)) document.write('<script src="/claro-fijo.js?v=1"><\/script>');
+</script>
 <title>Entrena con Método – Centro de Aprendizaje</title>
 <link rel="icon" type="image/svg+xml" href="/img/icono.svg?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icono-192.png?v=4">
