@@ -126,7 +126,8 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Los beneficios del café, uno por uno',
     nota:'Qué hace de verdad el café en tu cuerpo. Va con el anterior: aquel explica cuál elegir y este por qué vale la pena.',
-    url:'https://www.youtube.com/watch?v=Cz0Lt1NWV48' },
+    url:'https://www.youtube.com/watch?v=Cz0Lt1NWV48',
+    dur:'23 min' },
 
   { id:'vinagre-manzana',
     cat:'Nutrición',
@@ -169,6 +170,7 @@ window.PODCASTS_DATA = [
     title:'Qué magnesio tomar y cuál no',
     nota:'Va después del anterior: si te falta, este te dice cuál comprar y cuál es el que se vende mucho y aprovechas poco.',
     url:'https://www.youtube.com/watch?v=-6rmn-F62mY',
+    dur:'11 min',
     tag:'Y después este' },
 
   /* ── AYUNO Y APETITO ──────────────────────────────────────────────── */
@@ -177,21 +179,24 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'¿Qué rompe el ayuno intermitente?',
     nota:'Qué puedes tomar durante la ventana sin cortar el ayuno y qué sí lo rompe. Para quien ya ayuna o está por probarlo.',
-    url:'https://www.youtube.com/watch?v=qubg5G069i4' },
+    url:'https://www.youtube.com/watch?v=qubg5G069i4',
+    dur:'25 min' },
 
   { id:'ayuno-siete-dias',
     cat:'Nutrición',
     show:'Dr. Carlos Jaramillo',
     title:'Qué pasa en el cuerpo con siete días de ayuno',
     nota:'Para entender el mecanismo, no para copiarlo: una semana de ayuno no es algo que se improvise por tu cuenta.',
-    url:'https://www.youtube.com/watch?v=_VbvRmqe3zA' },
+    url:'https://www.youtube.com/watch?v=_VbvRmqe3zA',
+    dur:'12 min' },
 
   { id:'hormona-hambre',
     cat:'Nutrición',
     show:'Dr. Carlos Jaramillo',
     title:'La hormona del hambre: por qué no paras de comer',
     nota:'Si sientes que nunca te llenas, esto explica por qué el hambre no es solo cuestión de fuerza de voluntad.',
-    url:'https://www.youtube.com/watch?v=vdhCCdGT6hU' },
+    url:'https://www.youtube.com/watch?v=vdhCCdGT6hU',
+    dur:'10 min' },
 
   /* ── NUTRICIÓN Y SALUD ────────────────────────────────────────────── */
   { id:'nutricion-grasas',
@@ -215,7 +220,8 @@ window.PODCASTS_DATA = [
     show:'El Podcast de Soycomocomo',
     title:'Salud metabólica y sistema inmune',
     nota:'Qué tiene que ver cómo está tu metabolismo con lo bien que te defiendes. Para quien cree que cuidarse es solo cuestión de peso.',
-    url:'https://www.youtube.com/watch?v=v9Haod8krck' },
+    url:'https://www.youtube.com/watch?v=v9Haod8krck',
+    dur:'7 min' },
 
   /* Este no lleva nota: el título no dice de qué va y no pude
      identificarlo. Escríbeme dos palabras de su contenido y la redacto.
@@ -234,6 +240,7 @@ window.PODCASTS_DATA = [
     title:'Dolor menstrual: alimentos y suplementos que ayudan',
     nota:'Que la regla duela tanto no es normal, y hay margen para hacer algo. Con Carlos González, fisioterapeuta y especialista en PNI.',
     url:'https://www.youtube.com/watch?v=lGJTfPQ-rgc',
+    dur:'1 h 9 min',
     tag:'No, no es normal que duela así' },
 
   { id:'hormonas-testosterona',
@@ -241,7 +248,8 @@ window.PODCASTS_DATA = [
     show:'Dr. Carlos Jaramillo',
     title:'Testosterona: qué la baja y qué la sostiene',
     nota:'Después de los 30 baja sola, poco a poco. Qué acelera esa caída y qué está en tu mano para frenarla.',
-    url:'https://www.youtube.com/watch?v=riiEnoDbL0E' },
+    url:'https://www.youtube.com/watch?v=riiEnoDbL0E',
+    dur:'11 min' },
 
   /* ═══════════════════════════════════════════════════════════════════
      HUBERMAN LAB — los de más respaldo científico de la lista.
@@ -256,7 +264,8 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'Cómo se arma un plan de entrenamiento que sirve',
     nota:'Frecuencia, técnica y progresión, en el orden que importa. Es el porqué de que tu rutina esté armada como está.',
-    url:'https://www.youtube.com/watch?v=UNCwdFxPtE8' },
+    url:'https://www.youtube.com/watch?v=UNCwdFxPtE8',
+    dur:'2 h 41 min' },
 
   /* ── GRASA, AZÚCAR Y MÚSCULO ──────────────────────────────────────── */
   { id:'hub-esencial-grasa',
@@ -264,14 +273,16 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab Essentials · en inglés',
     title:'Perder grasa: lo que de verdad mueve la aguja',
     nota:'La versión corta y sin relleno. Si de esta lista solo escuchas uno, que sea este.',
-    url:'https://www.youtube.com/watch?v=f4cdu-QiKHo' },
+    url:'https://www.youtube.com/watch?v=f4cdu-QiKHo',
+    dur:'34 min' },
 
   { id:'hub-norton-comer',
     cat:'Nutrición',
     show:'Huberman Lab · en inglés',
     title:'Comer para perder grasa y ganar músculo',
     nota:'Layne Norton es doctor en nutrición y levanta en serio. Lo que explica aquí es el sustento de tu meta de macros.',
-    url:'https://www.youtube.com/watch?v=K4Ze-Sp6aUE' },
+    url:'https://www.youtube.com/watch?v=K4Ze-Sp6aUE',
+    dur:'3 h 50 min' },
 
   { id:'hub-lustig-azucar',
     cat:'Nutrición',
@@ -287,7 +298,8 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'Cuántas horas necesitas dormir tú',
     nota:'El sueño no es igual para todos. Cómo saber cuánto te toca y qué se rompe cuando te quedas corto.',
-    url:'https://www.youtube.com/watch?v=-OBCwiPPfEU' },
+    url:'https://www.youtube.com/watch?v=-OBCwiPPfEU',
+    dur:'3 h' },
 
   { id:'hub-calor-sauna',
     cat:'Bienestar general',
@@ -303,14 +315,16 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'De dónde sale la fuerza mental',
     nota:'David Goggins hizo método de la incomodidad. Para los días en que no quieres ir a entrenar y vas igual.',
-    url:'https://www.youtube.com/watch?v=nDLb8_wgX50' },
+    url:'https://www.youtube.com/watch?v=nDLb8_wgX50',
+    dur:'2 h 38 min' },
 
   { id:'hub-conti-salud-mental',
     cat:'Bienestar general',
     show:'Huberman Lab · en inglés',
     title:'Cuidar tu salud mental, en concreto',
     nota:'Un psiquiatra explica qué mirar y por dónde empezar cuando algo no anda bien. Sin frases de cajón.',
-    url:'https://www.youtube.com/watch?v=qPKd99Pa2iU' },
+    url:'https://www.youtube.com/watch?v=qPKd99Pa2iU',
+    dur:'3 h 15 min' },
 
   { id:'hub-suzuki-memoria',
     cat:'Bienestar general',
@@ -325,13 +339,15 @@ window.PODCASTS_DATA = [
     show:'Huberman Lab · en inglés',
     title:'Aprender mejor y elegir tu rumbo',
     nota:'Cómo aprende alguien que vive de aprender rápido. Sirve igual para un idioma que para cambiar un hábito.',
-    url:'https://www.youtube.com/watch?v=doupx8SAs5Y' },
+    url:'https://www.youtube.com/watch?v=doupx8SAs5Y',
+    dur:'3 h 39 min' },
 
   { id:'hub-musica-animo',
     cat:'Bienestar general',
     show:'Huberman Lab · en inglés',
     title:'La música como palanca de ánimo',
     nota:'Qué poner antes de entrenar, qué poner para concentrarte y qué evitar de noche. Aplicable el mismo día.',
-    url:'https://www.youtube.com/watch?v=gveDhZW-rUk' }
+    url:'https://www.youtube.com/watch?v=gveDhZW-rUk',
+    dur:'1 h 44 min' }
 
 ];

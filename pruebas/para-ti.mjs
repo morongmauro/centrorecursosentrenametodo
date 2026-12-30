@@ -54,6 +54,22 @@ ok('La cápsula no le pide escribir nada', await p.locator('#v2-lec textarea').c
 const duda = ENVIOS.find(x => x.accion === 'capsula_duda');
 ok('«No me quedó claro» le llega al coach con un toque', duda && duda.capsula_id === 'bie-10-dormir-mejor' && /^No me quedó claro/.test(duda.texto), JSON.stringify(duda));
 ok('Le confirma que el coach se lo explica', /no te quedó claro/i.test(await p.locator('#v2-lec [data-paso3]').innerText()));
+// Lo que ya vio baja al final, en su grupo; los temas quedan con lo que falta.
+const orden = await p.evaluate(() => {
+  const x = capGetRead(); capRender();
+  const g = document.getElementById('cap-gal'), fin = g.querySelector('[data-ya-leidas]');
+  const vistas = [...g.querySelectorAll('.v2-mos.vista')], nuevas = [...g.querySelectorAll('.v2-mos:not(.vista)')];
+  const despues = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return { leidas: x.length, n: vistas.length, titulo: fin && fin.innerText, bien: !!fin && vistas.every(v => despues(fin, v)) && nuevas.every(v => despues(v, fin)) };
+});
+ok('cápsulas: las leídas quedan todas al final, en «Ya leídas»', orden.bien && orden.n === orden.leidas && orden.n > 0 && /Ya leídas/.test(orden.titulo), JSON.stringify(orden));
+const pod = await p.evaluate(() => {
+  document.documentElement.classList.add('em-prueba'); const o = podGetSeen; window.podGetSeen = () => [PODCASTS[0].id, PODCASTS[5].id]; go('s-podcast' in window ? 's-podcast' : (document.querySelector('.screen[id*="pod"]') || {}).id); podRender(); window.podGetSeen = o;
+  const l = document.getElementById('pod-list'), fin = l.querySelector('[data-ya-vistos]'), it = [...l.querySelectorAll('.v2-pod-item')];
+  const v = it.filter(e => e.classList.contains('visto')), despues = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return { total: it.length, vistos: v.length, bien: !!fin && v.every(x => despues(fin, x)) && it.filter(e => !v.includes(e)).every(x => despues(x, fin)), sinDuracion: it.filter(e => !/\d (min|h)\b/.test(e.textContent)).length };
+});
+ok('videos: los vistos al final, en «Ya vistos», y los 30 con su duración', pod.bien && pod.vistos === 2 && pod.total === 30 && !pod.sinDuracion, JSON.stringify(pod));
 ok('sin errores', !err.length, err.join(' | '));
 await b.close(); srv.close();
 console.log(mal ? `\n${mal} con problemas` : '\ntodo bien'); process.exit(mal ? 1 : 0);

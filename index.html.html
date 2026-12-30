@@ -10565,7 +10565,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
         <div class="login-error" id="login-error">No encontré tu acceso. Verifica que tu programa esté activo o escríbele a Mauro por WhatsApp.</div>
       </div>
 
-      <div class="login-foot">Mauro Morón · ISSA Training and Nutrition Coach</div>
+      <div class="login-foot">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
     </div>
 
     <div class="login-visual">
@@ -10803,8 +10803,8 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
   <!-- FIRMA · pie minimalista sobre el mismo crema de la página -->
   <footer class="em-signature">
     <div class="em-sig-rule"></div>
-    <p class="em-sig-name">Mauro Morón</p>
-    <p class="em-sig-cred">ISSA Certified Fitness &amp; Nutrition Coach</p>
+    <p class="em-sig-name">Mauro Morón, Training &amp; Nutrition Coach</p>
+    <p class="em-sig-cred">International Sports Sciences Association (ISSA)</p>
     <p class="em-sig-rights">© 2026 · Acceso personal e intransferible</p>
     <button class="em-logout" type="button" onclick="emLogout()" aria-label="Cerrar sesión">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -11034,7 +11034,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
-      <div class="footer-tagline">Mauro Morón · ISSA Training and Nutrition Coach</div>
+      <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-divider"></div>
       <div class="footer-rights"><strong>© 2026 Mauro Morón.</strong> Todos los derechos reservados.</div>
     </div>
@@ -11219,7 +11219,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
-      <div class="footer-tagline">Mauro Morón · ISSA Training and Nutrition Coach</div>
+      <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-divider"></div>
       <div class="footer-rights"><strong>© 2026 Mauro Morón.</strong> Todos los derechos reservados.</div>
     </div>
@@ -11423,7 +11423,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
-      <div class="footer-tagline">Mauro Morón · ISSA Training and Nutrition Coach</div>
+      <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-divider"></div>
       <div class="footer-rights"><strong>© 2026 Mauro Morón.</strong> Todos los derechos reservados.</div>
     </div>
@@ -11682,7 +11682,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
-      <div class="footer-tagline">Mauro Morón · ISSA Training and Nutrition Coach</div>
+      <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-rights">© 2026 · Acceso personal e intransferible</div>
     </div>
   </div>
@@ -13158,7 +13158,7 @@ else capTab(_capTabActual);
 
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
-      <div class="footer-tagline">Mauro Morón · ISSA Training and Nutrition Coach</div>
+      <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-rights">© 2026 Mauro Morón · Acceso personal e intransferible</div>
     </div>
   </div>
@@ -18229,19 +18229,26 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       if (capEst === 'leidas' && sinLeer(c)) return false;
       if (!q) return true; var sub = H[c.id] && H[c.id].sub; return llano(c.title).indexOf(q) !== -1 || llano(preg(c)).indexOf(q) !== -1 || llano(sub).indexOf(q) !== -1 || llano(catNorm(c.cat)).indexOf(q) !== -1; };
     if ((q || capCat || capEst) && !CAPSULAS.some(coincide)) html += '<div class="v2-cap-nada">' + (q ? 'Nada con «' + esc((window._capBusca || '').trim()) + '».' : 'No hay cápsulas con ese filtro.') + '</div>';
+    var juntas = !q && !capEst;
+    var mosaico = function(c){
+      var i = CAPSULAS.indexOf(c), vista = read.indexOf(c.id) !== -1;
+      return '<button type="button" class="v2-mos' + (vista ? ' vista' : '') + '" data-historia="' + esc(c.id) + '" aria-label="' + esc(c.title) + (vista ? ', leída' : '') + '" onclick="capOpen(' + i + ')">'
+        + '<span class="f"><img src="' + fotoCap(c) + '" alt="" loading="lazy">' + (vista ? '<span class="ok" data-leida>✓</span>' : c.nuevo ? '<span class="nva">Nueva</span>' : '') + '</span>'
+        + '<span class="t">' + esc(preg(c)) + '</span><span class="m">' + esc(meta(c).replace(' de lectura', '')) + '</span></button>';
+    };
     cats.forEach(function(cat){
       var de = CAPSULAS.filter(function(c){ return catNorm(c.cat) === cat && coincide(c); });
-      // Lote 28 (solo Mauro): primero lo que falta por leer; lo ya leído, al final.
-      if (document.documentElement.classList.contains('em-l25')) de = de.slice().sort(function(a, b){ return (read.indexOf(a.id) !== -1 ? 1 : 0) - (read.indexOf(b.id) !== -1 ? 1 : 0); });
+      // Arriba solo lo que falta por leer; lo leído, de todos los temas, va junto
+      // al final de la página (abajo, «Ya leídas»). Buscando o filtrando por
+      // estado se queda en su tema, con lo leído después.
+      if (!juntas) de = de.slice().sort(function(a, b){ return (sinLeer(a) ? 0 : 1) - (sinLeer(b) ? 0 : 1); });
+      else de = de.filter(sinLeer);
       if (!de.length) return;
       var ac = ACENTO_TEMA[cat] || '#EE8434';
-      html += '<div class="v2-cap-sec">' + esc(cat) + '<span>' + de.length + '</span></div><div class="v2-mosaico">' + de.map(function(c){
-        var i = CAPSULAS.indexOf(c), vista = read.indexOf(c.id) !== -1;
-        return '<button type="button" class="v2-mos' + (vista ? ' vista' : '') + '" data-historia="' + esc(c.id) + '" aria-label="' + esc(c.title) + (vista ? ', leída' : '') + '" onclick="capOpen(' + i + ')">'
-          + '<span class="f"><img src="' + fotoCap(c) + '" alt="" loading="lazy">' + (vista ? '<span class="ok" data-leida>✓</span>' : c.nuevo ? '<span class="nva">Nueva</span>' : '') + '</span>'
-          + '<span class="t">' + esc(preg(c)) + '</span><span class="m">' + esc(meta(c).replace(' de lectura', '')) + '</span></button>';
-      }).join('') + '</div>';
+      html += '<div class="v2-cap-sec">' + esc(cat) + '<span>' + de.length + '</span></div><div class="v2-mosaico">' + de.map(mosaico).join('') + '</div>';
     });
+    var leidas = juntas ? CAPSULAS.filter(function(c){ return coincide(c) && !sinLeer(c); }) : [];
+    if (leidas.length) html += '<div class="v2-cap-sec" data-ya-leidas>Ya leídas<span>' + leidas.length + '</span></div><div class="v2-mosaico">' + leidas.map(mosaico).join('') + '</div>';
     gal.innerHTML = html;
     try { capApplyProgress(); } catch (e) {}
   };
@@ -18937,12 +18944,15 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
     PODCASTS.forEach(function(p){ var k = catNorm(p.cat); if (cats.indexOf(k) === -1) cats.push(k); });
     cats.forEach(function(cat){
       var de = PODCASTS.filter(function(p){ return catNorm(p.cat) === cat; });
-      // Lote 28 (solo Mauro): primero lo que falta por ver; lo visto, al final.
-      if (document.documentElement.classList.contains('em-l25')) de = de.slice().sort(function(a, b){ return (visto.indexOf(a.id) !== -1 ? 1 : 0) - (visto.indexOf(b.id) !== -1 ? 1 : 0); });
+      // Aquí solo lo que falta por ver; lo visto, de todos los temas, va junto al final.
+      if (enPrueba) de = de.filter(function(p){ return visto.indexOf(p.id) === -1; });
+      if (!de.length) return;
       html += '<div class="v2-pod-sec">' + esc(cat) + '<span>' + de.length + '</span>' + '</div><div class="v2-pod-est">' + de.map(function(p){
         return poster(p, visto, viendo);
       }).join('') + '</div>';
     });
+    var yaVistos = enPrueba ? PODCASTS.filter(function(p){ return visto.indexOf(p.id) !== -1; }) : [];
+    if (yaVistos.length) html += '<div class="v2-pod-sec" data-ya-vistos>Ya vistos<span>' + yaVistos.length + '</span></div><div class="v2-pod-est">' + yaVistos.map(function(p){ return poster(p, visto, viendo); }).join('') + '</div>';
     list.innerHTML = html;
   };
   try { window.podRender(); } catch (e) {}
