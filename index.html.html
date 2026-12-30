@@ -10805,7 +10805,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
     <div class="em-sig-rule"></div>
     <p class="em-sig-name">Mauro Morón, Training &amp; Nutrition Coach</p>
     <p class="em-sig-cred">International Sports Sciences Association (ISSA)</p>
-    <p class="em-sig-rights">© 2026 · Acceso personal e intransferible</p>
+    <p class="em-sig-rights">© <span data-anio>2026</span> · Acceso personal e intransferible</p>
     <button class="em-logout" type="button" onclick="emLogout()" aria-label="Cerrar sesión">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
       Cerrar sesión
@@ -11036,7 +11036,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
       <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-divider"></div>
-      <div class="footer-rights"><strong>© 2026 Mauro Morón.</strong> Todos los derechos reservados.</div>
+      <div class="footer-rights"><strong>© <span data-anio>2026</span> Mauro Morón.</strong> Todos los derechos reservados.</div>
     </div>
   </div>
 </div>
@@ -11221,7 +11221,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
       <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-divider"></div>
-      <div class="footer-rights"><strong>© 2026 Mauro Morón.</strong> Todos los derechos reservados.</div>
+      <div class="footer-rights"><strong>© <span data-anio>2026</span> Mauro Morón.</strong> Todos los derechos reservados.</div>
     </div>
   </div>
 </div>
@@ -11425,7 +11425,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
       <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
       <div class="footer-divider"></div>
-      <div class="footer-rights"><strong>© 2026 Mauro Morón.</strong> Todos los derechos reservados.</div>
+      <div class="footer-rights"><strong>© <span data-anio>2026</span> Mauro Morón.</strong> Todos los derechos reservados.</div>
     </div>
   </div>
 </div>
@@ -11683,7 +11683,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
       <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
-      <div class="footer-rights">© 2026 · Acceso personal e intransferible</div>
+      <div class="footer-rights">© <span data-anio>2026</span> · Acceso personal e intransferible</div>
     </div>
   </div>
 
@@ -13159,7 +13159,7 @@ else capTab(_capTabActual);
     <div class="footer">
       <div class="footer-brand">ENTRENA CON MÉTODO</div>
       <div class="footer-tagline">Mauro Morón, Training &amp; Nutrition Coach<br>International Sports Sciences Association (ISSA)</div>
-      <div class="footer-rights">© 2026 Mauro Morón · Acceso personal e intransferible</div>
+      <div class="footer-rights">© <span data-anio>2026</span> Mauro Morón · Acceso personal e intransferible</div>
     </div>
   </div>
 </div>
@@ -19097,6 +19097,7 @@ html.em-en-app .v2-cab[data-v2-cab="videos"] { margin-top:-8px !important; }
 .v2-lec .v3 .volver, .v2-lec .v3 .volver-f { min-height:44px !important; padding:8px 16px !important; }
 .v2-lec .v3 .paso3 .bts button { min-height:46px; padding:10px 14px; font-size:15px; flex:1 1 auto; }
 </style>
+<script>document.querySelectorAll('[data-anio]').forEach(function(e){ e.textContent = new Date().getFullYear(); });</script>
 </body>
 
 </html>
