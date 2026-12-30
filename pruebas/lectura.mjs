@@ -22,7 +22,10 @@ for (const id of ids) {
     const caja = document.getElementById('v2-lec'), H = window.CAPSULAS_HISTORIAS[id], txt = [];
     const junta = (v, k) => { if (v == null || ['ico', 'quiz', 'alto', 'v', 'resalta', 'fuerte', 'radar', 'plato'].includes(k)) return;
       if (typeof v === 'string') txt.push(v); else if (Array.isArray(v)) v.forEach(x => junta(x)); else if (typeof v === 'object') Object.keys(v).forEach(kk => junta(v[kk], kk)); };
-    H.pantallas.forEach(s => junta(s));
+    // Las pantallas que ya cuenta la forma (capsulas/formas.js) salen dibujadas con
+    // otras palabras: su explicación la revisa pruebas/formas.mjs.
+    const F = (window.CAPSULAS_FORMAS || {})[id], usa = (F && F.usa) || [];
+    H.pantallas.forEach((s, i) => { if (!usa.includes(i)) junta(s); });
     // En minúsculas: los títulos de las columnas se ven en mayúsculas. «La idea» es solo
     // la etiqueta de la primera tarjeta, que va arriba junto al título.
     const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();

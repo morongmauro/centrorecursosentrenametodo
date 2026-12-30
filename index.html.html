@@ -10190,7 +10190,10 @@ html.em-l25.em-prueba .v2-cab-aro .v2-blob-vd { display:block; position:absolute
   transform:translate(61px,61px) scale(.61) rotate(-12deg) translate(-100px,-100px); -webkit-backdrop-filter:blur(28px) saturate(1.4); backdrop-filter:blur(28px) saturate(1.4); }
 html.em-l25.em-prueba .v2-cab-aro .v2-blob-d { display:block; position:absolute; inset:0; width:100%; height:100%; overflow:visible; transform:rotate(-12deg);
   filter:drop-shadow(0 14px 24px rgba(238,132,52,0.14)) drop-shadow(0 2px 4px rgba(30,30,40,0.06)); }
-.em-prueba .v2-cab-aro .v2-aro-riel { background:rgba(238,132,52,0.13) !important; }
+/* El aro, limpio: círculo blanco completo y el avance en un solo color. */
+.em-prueba .v2-cab-aro .v2-aro-riel { background:#FFFFFF !important; }
+.em-prueba .v2-cab-aro .v2-aro-arco { background:conic-gradient(from 0deg, #EE8434 var(--v2g), transparent var(--v2g)) !important; }
+.em-prueba .v2-cab-aro .v2-aro-punta::before { background:#EE8434 !important; }
 .em-prueba .v2-cab-aro .v2-aro-dentro .v2-kb { display:none !important; }
 .em-prueba .v2-cab-aro .v2-aro-dentro { display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
 .em-prueba .v2-cab-aro .v2-ic-prueba { display:block; width:15px; height:15px; color:#EE8434; }
@@ -11763,6 +11766,7 @@ html.em-v2 #s-onboarding .hub-back-link { display: none !important; }
 <script src="capsulas/profundidad.js?v=20261202b"></script>
 <script src="capsulas/nuevas.js?v=20261228a"></script>
 <script src="capsulas/nuevas2.js?v=20261228a"></script>
+<script src="capsulas/formas.js?v=20261230a"></script>
 <script src="capsulas/portadas.js?v=20261202b"></script>
 <script src="guia-lectura.js?v=2"></script>
 <script src="podcast/podcasts.js?v=2"></script>
@@ -18052,6 +18056,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
   var NARANJA = ['#F2A66B', '#C9672B', '#B5561A'];
   Object.keys(TEMA).forEach(function(k){ TEMA[k] = NARANJA; });
   var X = window.CAPSULAS_PROFUNDIDAD || {};
+  var FORMAS = window.CAPSULAS_FORMAS || {};
   // **así** → negrita (lo demás, escapado).
   var rico = function(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
   // Tu peso, para calcular tu número (solo en este teléfono).
@@ -18627,6 +18632,43 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
       + '@media(min-width:700px){.v2-mosaico{grid-template-columns:repeat(3,minmax(0,1fr))}}';
     document.head.appendChild(st);
   })();
+  // ── La forma de la cápsula (capsulas/formas.js): comparar, pasos, número,
+  // mito o línea del tiempo. Abre la lectura; el resto sigue igual para todas.
+  function lineaSemana(F){
+    var W = 340, A = 168, P = F.puntos, v = P.map(function(z){ return z[1]; }), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
+    var x = function(i){ return 22 + i * (W - 44) / (P.length - 1); }, y = function(k){ return 34 + (mx - k) / (mx - mn) * 82; }, n = function(k){ return String(k.toFixed(1)).replace('.', ','); };
+    var out = '<svg class="fm-sem" viewBox="0 0 ' + W + ' ' + A + '" role="img" aria-label="' + esc(P.map(function(z){ return z[0] + ' ' + n(z[1]); }).join(', ') + '. Promedio ' + n(F.prom)) + '">'
+      + '<path d="M8 ' + y(F.prom).toFixed(1) + 'H' + (W - 8) + '" stroke="#F2C94C" stroke-width="5" stroke-linecap="round"/>'
+      + '<path d="M' + P.map(function(z, i){ return x(i).toFixed(1) + ' ' + y(z[1]).toFixed(1); }).join('L') + '" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linejoin="round"/>';
+    P.forEach(function(z, i){ var arr = z[1] >= F.prom; out += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(z[1]).toFixed(1) + '" r="5" fill="#1F1F1F" stroke="#F7F6F2" stroke-width="2"/>'
+      + '<text x="' + x(i).toFixed(1) + '" y="' + (y(z[1]) + (arr ? -13 : 22)).toFixed(1) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F1F1F">' + n(z[1]) + '</text>'
+      + '<text x="' + x(i).toFixed(1) + '" y="' + (A - 6) + '" text-anchor="middle" font-size="14" fill="#5F5F64">' + esc(z[0]) + '</text>'; });
+    return out + '</svg>';
+  }
+  function formaHTML(id, P, x, t){
+    var F = FORMAS[id]; if (!F) return '';
+    var o = '', h = F.h ? '<h2 class="fm-h">' + esc(F.h) + '</h2>' : '';
+    if (F.f === 'cmp' && F.tabla) o = h + '<div class="fm-tab">' + F.tabla.map(function(z){ return '<div><b>' + esc(z[0]) + '</b><span class="v">' + esc(z[1]) + '</span>' + (z[2] ? '<span class="d">' + esc(z[2]) + '</span>' : '') + '</div>'; }).join('') + '</div>';
+    else if (F.f === 'cmp') o = h + '<div class="fm-dos">' + [F.l, F.r].map(function(z){ return '<div class="' + (z.c || '') + '"><b class="t">' + esc(z.t) + '</b><span class="s">' + esc(z.s) + '</span><ul>' + z.i.map(function(k){ return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
+    else if (F.f === 'pas') o = h + '<ol class="fm-pas">' + F.pasos.map(function(z){ return '<li><b>' + esc(z[0]) + '</b><span>' + esc(z[1]) + '</span></li>'; }).join('') + '</ol>';
+    else if (F.f === 'num') o = '<div class="fm-num' + (F.n.length > 8 ? ' largo' : '') + '"><b>' + esc(F.n) + '</b><span>' + esc(F.nl) + '</span></div>'
+      + (F.barras ? '<div class="fm-bar">' + F.barras.map(function(z){ return '<div class="' + (z[3] || '') + '"><p><b>' + esc(z[0]) + '</b><span>' + esc(z[1]) + '</span></p><i><u style="width:' + Math.round(z[2] * 100) + '%"></u></i></div>'; }).join('') + '</div>' : '')
+      + (F.pie ? '<p class="fm-pie">' + esc(F.pie) + '</p>' : '');
+    else if (F.f === 'mito' && x.mito) o = '<div class="fm-mito"><span class="k1">Se cree</span><p class="cree"><s>' + esc(x.mito.cree) + '</s></p><span class="k2">En realidad</span><p class="real">' + esc(x.mito.real) + '</p>'
+      + (F.dato ? '<div class="dato"><b>' + esc(F.dato[0]) + '</b><span>' + esc(F.dato[1]) + '</span></div>' : '') + '</div>';
+    else if (F.f === 'tiempo') o = h + (F.puntos ? lineaSemana(F) + '<p class="fm-pie">' + esc(F.pie) + '</p>'
+      : '<ol class="fm-lin' + (F.tono === 'dia' ? ' dia' : '') + '">' + F.linea.map(function(z){ return '<li><span class="c">' + esc(z[0]) + '</span><b>' + esc(z[1]) + '</b><span class="d">' + esc(z[2]) + '</span></li>'; }).join('') + '</ol>');
+    if (!o) return '';
+    // Lo que explicaban las pantallas que ya quedaron dibujadas.
+    (F.usa || []).forEach(function(i, k){
+      var q = P[i]; if (!q) return;
+      if (q.p && !F.sinP) o += (F.tit ? '<p class="fm-sub">' + esc(F.tit[k]) + '</p>' : '') + parrafo(q.p);
+      if (x.tuyo && x.tuyo[i]) o += tuyoHTML(x.tuyo[i]);
+      if (q.barras && TUCASO[id]) o += '<div class="tucaso" data-tucaso hidden>' + TUCASO[id]() + '</div>';
+    });
+    if (F.p) o += '<p>' + esc(F.p) + '</p>';
+    return '<div class="forma" data-forma="' + F.f + '">' + o + '</div>';
+  }
   function lectura(c){
     lecId = c.id;
     var h = H[c.id], x = X[c.id] || {}, t = tema(c), P = h.pantallas, i0 = 0;
@@ -18635,7 +18677,8 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     // completa (nada escondido en «Ver más»), su caso, cuándo cambia, el error
     // común, cómo se aplica, lo que se lleva y su paso. Cada idea sale UNA vez:
     // antes el resumen, los capítulos y el «Hazlo hoy» decían lo mismo tres veces.
-    var out = '<div class="hoja v3 v4">'
+    var F = FORMAS[c.id] || {}, forma = formaHTML(c.id, P, x, t), usa = forma ? (F.usa || []) : [];
+    var out = '<div class="hoja v3 v4' + (forma ? ' f-' + F.f : '') + '">'
       + '<div class="tope"><div class="tope-in"><div class="fila"><button type="button" class="volver-f">‹ Cápsulas</button><span class="t">' + esc(c.title) + '</span></div><div class="prog"><i></i></div></div></div>'
       + '<div class="hero"><img src="' + (window.emPortadaEspera && window.emPortadaEspera(c.id) ? window.EM_VACIA : 'capsulas/portadas/' + esc(window.emPortada ? window.emPortada(c.id) : c.id) + '.jpg?v=20261202b') + '" alt=""><button type="button" class="volver">‹ Cápsulas</button>'
       + '<div class="hero-t"><span>' + esc(catNorm(c.cat)) + ', ' + esc(meta(c).replace(' de lectura', '')) + '</span><h1>' + esc(c.title) + '</h1></div></div>';
@@ -18643,7 +18686,7 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     if (P[0] && P[0].k === 'La idea') {
       i0 = 1;
       var I = P[0];
-      out += '<div class="idea3">' + (x.tesuena ? '<q>' + esc(x.tesuena.cita) + '</q><p>' + esc(x.tesuena.p) + '</p>' : '')
+      out += '<div class="idea3">' + (x.tesuena ? '<q>' + esc(x.tesuena.cita) + '</q><p>' + esc(x.tesuena.p) + '</p>' : '') + forma
         + (I.h ? '<h2 class="st">' + esc(I.h) + '</h2>' : '')
         + (I.n ? '<div class="n"><b>' + esc(I.n) + '</b>' + (I.nl ? '<span>' + esc(I.nl) + '</span>' : '') + '</div>' : '')
         + (I.p ? parrafo(I.p) : '')
@@ -18652,14 +18695,14 @@ html.em-v2[data-v2lect] #cap-hint { display:none !important; }
     }
     var regla = null, lista = null;
     P.forEach(function(s, i){
-      if (i < i0) return;
+      if (i < i0 || usa.indexOf(i) !== -1) return;
       if (s.regla) { regla = s; return; }
       if (s.lista) { lista = s; return; }
       out += tema3(s, t, x, i);
     });
     // El criterio: cada caso en su párrafo (en los datos van seguidos y en negrita).
     if (x.criterio) out += '<div class="tema crit4"><h3>Depende de tu caso</h3>' + (x.criterio.match(/\*\*[^*]+\*\*[^*]*|^[^*]+/g) || [x.criterio]).map(function(z){ return z.trim(); }).filter(Boolean).map(function(z){ return '<p>' + rico(z) + '</p>'; }).join('') + '</div>';
-    if (x.mito) out += '<div class="tema mito4"><h3>El error más común</h3><p class="cree">Creer que: «' + esc(x.mito.cree) + '»</p><p class="real">' + esc(x.mito.real) + '</p></div>';
+    if (x.mito && !(forma && F.f === 'mito')) out += '<div class="tema mito4"><h3>El error más común</h3><p class="cree">Creer que: «' + esc(x.mito.cree) + '»</p><p class="real">' + esc(x.mito.real) + '</p></div>';
     if (lista) out += '<div class="tema ap4"><h3>' + esc(lista.k || 'Cómo lo aplicas') + '</h3><ol class="ap">' + lista.lista.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ol></div>';
     // Lo que se lleva: la regla en grande y las ideas del resumen.
     out += '<div class="lleva" data-fin><h3>Llévate esto</h3>' + (regla ? '<p class="gr">' + esc(regla.regla[0]) + ' ' + esc(regla.regla[1]) + '</p>' : '')
@@ -19015,6 +19058,38 @@ html.em-v2 .footer-brand, html.em-v2 .footer-tagline, html.em-v2 .footer-rights 
 .v2-lec .v3.v4 .crit4 b { color:#1F1F1F; font-weight:750; }
 .v2-lec .v3.v4 .mito4 .cree { color:#5F5F64; } .v2-lec .v3.v4 .mito4 .real { font-size:19px; font-weight:700; line-height:1.4; color:#1F1F1F; padding-left:16px; border-left:4px solid #F2C94C; margin-top:14px; }
 .v2-lec .v3.v4 .ap li { font-size:17px; line-height:1.5; padding-left:40px; margin-top:16px; } .v2-lec .v3.v4 .ap li::before { width:27px; height:27px; background:#1F1F1F; color:#fff; font-size:14px; font-weight:750; }
+/* La forma de cada tema: abre la lectura y es lo que cambia de una a otra. */
+.v2-lec .v3.v4 .forma { margin-top:30px; }
+.v2-lec .v3.v4 .forma .fm-h { font-size:27px !important; font-weight:800; line-height:1.14 !important; letter-spacing:-.026em; margin:0 !important; text-wrap:balance; color:#1F1F1F; }
+.v2-lec .v3.v4 .forma + h2.st { font-size:23px !important; line-height:1.17 !important; margin-top:36px !important; }
+.v2-lec .v3.v4 .forma + .n { margin-top:34px !important; }
+.v2-lec .v3.v4 .forma .fm-sub { font-weight:750; color:#1F1F1F; margin-top:18px; } .v2-lec .v3.v4 .forma .fm-sub + p { margin-top:2px; } .v2-lec .v3.v4 .forma .fm-pie { font-size:15px; color:#5F5F64; margin-top:12px; }
+/* ¿Cuál? */
+.v2-lec .fm-dos { display:grid; grid-template-columns:1fr 1fr; margin-top:20px; } .v2-lec .fm-dos > div { padding-right:15px; min-width:0; } .v2-lec .fm-dos > div + div { padding:0 0 0 15px; border-left:2px solid #1F1F1F; }
+.v2-lec .fm-dos .t { display:block; font-size:23px; font-weight:800; letter-spacing:-.024em; line-height:1.15; } .v2-lec .fm-dos .si .t { color:#2F7A43; } .v2-lec .fm-dos .no .t { color:#A8460B; } .v2-lec .fm-dos .s { display:block; font-size:16px; font-weight:650; margin-top:2px; }
+.v2-lec .fm-dos ul { list-style:none; margin:14px 0 0; padding:0; } .v2-lec .fm-dos li { font-size:16px; line-height:1.36; padding:11px 0; border-top:1px solid #DDD9CF; color:#1F1F1F; overflow-wrap:break-word; }
+.v2-lec .fm-tab { margin-top:16px; } .v2-lec .fm-tab > div { display:grid; grid-template-columns:auto 1fr; gap:1px 14px; align-items:baseline; padding:13px 0; border-top:1px solid #DDD9CF; } .v2-lec .fm-tab > div:first-child { border-top:2px solid #1F1F1F; }
+.v2-lec .fm-tab b { font-size:19px; font-weight:800; letter-spacing:-.02em; } .v2-lec .fm-tab .v { font-size:16px; font-weight:650; text-align:right; } .v2-lec .fm-tab .d { grid-column:1 / -1; font-size:16px; color:#5F5F64; line-height:1.36; }
+/* ¿Cómo? */
+.v2-lec .fm-pas { list-style:none; margin:22px 0 0; padding:0; counter-reset:fm; } .v2-lec .fm-pas li { position:relative; padding:9px 0 26px 62px; counter-increment:fm; min-height:46px; } .v2-lec .fm-pas li:last-child { padding-bottom:4px; }
+.v2-lec .fm-pas li::before { content:counter(fm); position:absolute; left:0; top:0; z-index:1; width:46px; height:46px; box-sizing:border-box; border-radius:50%; background:#1F1F1F; color:#fff; display:grid; place-items:center; font-size:21px; font-weight:800; }
+.v2-lec .fm-pas li:not(:last-child)::after { content:''; position:absolute; left:22px; top:46px; bottom:0; width:2px; background:#1F1F1F; }
+.v2-lec .fm-pas b { display:block; font-size:19px; font-weight:800; line-height:1.22; letter-spacing:-.015em; } .v2-lec .fm-pas span { display:block; font-size:16.5px; line-height:1.4; color:#5F5F64; margin-top:3px; }
+.v2-lec .v3.v4.f-pas .ap li::before { content:''; width:22px; height:22px; background:#F2C94C; } .v2-lec .v3.v4.f-pas .ap li { padding-left:34px; } .v2-lec .v3.v4.f-pas .ap li::after { content:''; position:absolute; left:6.5px; top:8.5px; width:8.5px; height:4.5px; border-left:2px solid #1F1F1F; border-bottom:2px solid #1F1F1F; transform:rotate(-45deg); }
+/* ¿Cuánto? */
+.v2-lec .fm-num b { display:block; font-size:clamp(68px, 23vw, 96px); font-weight:800; letter-spacing:-.06em; line-height:.92; white-space:nowrap; } .v2-lec .fm-num.largo b { font-size:clamp(50px, 16.5vw, 72px); letter-spacing:-.05em; } .v2-lec .fm-num span { display:block; font-size:18.5px; font-weight:700; line-height:1.3; margin-top:13px; }
+.v2-lec .fm-bar { margin-top:26px; display:grid; gap:17px; } .v2-lec .v3.v4 .fm-bar p { display:flex; justify-content:space-between; gap:12px; margin:0 0 7px; font-size:16px; line-height:1.3; color:#5F5F64; } .v2-lec .fm-bar p b { color:#1F1F1F; font-weight:750; } .v2-lec .fm-bar p span { text-align:right; }
+.v2-lec .fm-bar i { display:block; height:12px; border-radius:99px; background:#E9E6DE; } .v2-lec .fm-bar u { display:block; height:12px; border-radius:99px; background:#CDC8BC; } .v2-lec .fm-bar .ok u { background:#F2C94C; } .v2-lec .fm-bar .no u { background:#EE8434; } .v2-lec .fm-bar .agua u { background:#3C7BD6; }
+.v2-lec .v3.v4.f-num .n b, .v2-lec .v3.v4.f-num .tema[style] .n b { font-size:52px; letter-spacing:-.045em; }
+/* ¿Es verdad? */
+.v2-lec .fm-mito .k1, .v2-lec .fm-mito .k2 { display:block; font-size:16px; font-weight:650; color:#5F5F64; } .v2-lec .fm-mito .k2 { color:#2F7A43; margin-top:26px; }
+.v2-lec .v3.v4 .fm-mito .cree { font-size:23px; font-weight:700; line-height:1.24; letter-spacing:-.02em; color:#6F6B62; margin:3px 0 0; } .v2-lec .fm-mito s { text-decoration-color:#EE8434; text-decoration-thickness:2px; }
+.v2-lec .v3.v4 .fm-mito .real { font-size:29px; font-weight:800; line-height:1.15; letter-spacing:-.028em; color:#1F1F1F; margin:4px 0 0; text-wrap:pretty; }
+.v2-lec .fm-mito .dato { display:flex; gap:15px; align-items:center; margin-top:26px; padding-top:18px; border-top:1px solid #DDD9CF; } .v2-lec .fm-mito .dato b { font-size:33px; font-weight:800; letter-spacing:-.04em; white-space:nowrap; } .v2-lec .fm-mito .dato span { font-size:16px; line-height:1.36; color:#5F5F64; }
+/* ¿Cuándo? */
+.v2-lec .fm-lin { list-style:none; position:relative; margin:22px 0 0; padding:0 0 0 34px; } .v2-lec .fm-lin::before { content:''; position:absolute; left:6px; top:6px; bottom:6px; width:10px; border-radius:99px; background:linear-gradient(#F2C94C, #EE8434); } .v2-lec .fm-lin.dia::before { background:linear-gradient(#F2C94C, #EE8434 45%, #3C5E96 80%, #1F1F1F); }
+.v2-lec .fm-lin li { padding-bottom:22px; } .v2-lec .fm-lin li:last-child { padding-bottom:2px; } .v2-lec .fm-lin .c { display:block; font-size:15px; font-weight:650; color:#5F5F64; } .v2-lec .fm-lin b { display:block; font-size:20px; font-weight:800; line-height:1.2; letter-spacing:-.018em; margin-top:1px; } .v2-lec .fm-lin .d { display:block; font-size:16.5px; line-height:1.4; color:#5F5F64; margin-top:3px; }
+.v2-lec .fm-sem { display:block; width:100%; height:auto; margin-top:18px; }
 /* Lo que te llevas y tu paso */
 .v2-lec .v3.v4 .lleva { margin-top:40px; background:#F2C94C; border-radius:26px; padding:22px 20px 24px; color:#1F1F1F; }
 .v2-lec .v3.v4 .lleva h3 { font-size:15px; font-weight:700; margin:0; } .v2-lec .v3.v4 .lleva .gr { font-size:25px; font-weight:800; letter-spacing:-.025em; line-height:1.16; margin:8px 0 0; text-wrap:balance; }
